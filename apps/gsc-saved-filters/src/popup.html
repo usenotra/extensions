@@ -1,28 +1,66 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="popup">
   <head>
     <meta charset="utf-8" />
     <title>Saved filters</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <h1>Saved filters</h1>
-      <div class="actions">
-        <button type="button" class="link" id="export">Export</button>
-        <button type="button" class="link" id="open-settings">Settings</button>
-      </div>
-    </header>
+    <div class="topbar">
+      <header>
+        <h1>Saved filters</h1>
+        <div class="actions">
+          <button type="button" class="link" id="export">Export</button>
+          <button type="button" class="link" id="open-settings">Settings</button>
+        </div>
+      </header>
 
-    <div id="apply-bar" class="apply-bar" hidden></div>
+      <div id="apply-bar" class="apply-bar" hidden></div>
+    </div>
 
-    <button type="button" class="link new-filter" id="new-filter">+ New filter</button>
+    <div class="list-actions">
+      <button type="button" class="block-button" id="new-filter">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        New filter
+      </button>
+      <button type="button" class="block-button" id="new-group">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"
+          />
+          <path d="M12 11v5M9.5 13.5h5" />
+        </svg>
+        New group
+      </button>
+    </div>
 
     <form id="form" autocomplete="off" data-collapsible hidden>
       <input type="hidden" name="id" />
       <label>
         <span>Name</span>
-        <input name="name" required maxlength="80" placeholder="Blog posts" />
+        <input name="name" required maxlength="80" placeholder="Blog posts…" />
+      </label>
+      <label>
+        <span>Group</span>
+        <input name="group" list="group-options" maxlength="40" placeholder="My filters…" />
+        <datalist id="group-options"></datalist>
       </label>
       <div class="grid">
         <label>
@@ -33,7 +71,7 @@
           <span>Match</span>
           <select name="negate">
             <option value="false">Matches regex</option>
-            <option value="true">Doesn't match regex</option>
+            <option value="true">Doesn’t match regex</option>
           </select>
         </label>
       </div>
@@ -44,6 +82,7 @@
           required
           rows="3"
           spellcheck="false"
+          translate="no"
           placeholder="^https://usenotra\.com/blog/"
         ></textarea>
       </label>
@@ -55,7 +94,11 @@
     </form>
 
     <section id="list"></section>
-    <p class="hint" id="status"></p>
+    <footer class="site-footer">
+      © 2026
+      <a href="https://usenotra.com" target="_blank" rel="noopener">Notra, Inc.</a>
+    </footer>
+    <p class="hint" id="status" role="status"></p>
     <script src="constants.js"></script>
     <script src="store.js"></script>
     <script src="gsc-url.js"></script>

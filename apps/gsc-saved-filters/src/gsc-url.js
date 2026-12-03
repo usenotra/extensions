@@ -1,14 +1,7 @@
 globalThis.GscUrl = (() => {
   const ORIGIN = "https://search.google.com";
   const PATH = /^(\/u\/\d+)?\/search-console(\/[^?#]*)?/;
-  const REPORT_PATHS = {
-    search: "/search-console/performance/search-analytics",
-    ai: "/search-console/performance/search-analytics/ai",
-  };
-  const REPORT_DIMENSIONS = {
-    search: ["page", "query"],
-    ai: ["page"],
-  };
+  const REPORT_PATH = "/search-console/performance/search-analytics";
 
   const parse = (href) => {
     let url;
@@ -31,13 +24,11 @@ globalThis.GscUrl = (() => {
     return { account: match[1] ?? "", resourceId, report, href: url.href };
   };
 
-  const supports = (report, dimension) => REPORT_DIMENSIONS[report].includes(dimension);
-
-  const build = (context, report, dimension, filter) => {
-    const sameReport = context.report === report && context.href;
+  const build = (context, dimension, filter) => {
+    const sameReport = context.report === "search" && context.href;
     const url = sameReport
       ? new URL(context.href)
-      : new URL(ORIGIN + context.account + REPORT_PATHS[report]);
+      : new URL(ORIGIN + context.account + REPORT_PATH);
     if (!sameReport) {
       url.searchParams.set("resource_id", context.resourceId);
     }
@@ -47,5 +38,30 @@ globalThis.GscUrl = (() => {
 
   const propertyLabel = (resourceId) => resourceId.replace(/^sc-domain:/, "");
 
-  return { parse, build, supports, propertyLabel };
+  const propertyHost = (resourceId) => {
+    if (resourceId.startsWith("sc-domain:")) {
+      return resourceId.slice("sc-domain:".length);
+    }
+    try {
+      return new URL(resourceId).hostname;
+    } catch {
+      return null;
+    }
+  };
+
+  const localFavicons =
+    !globalThis.browser && typeof globalThis.chrome?.runtime?.getURL === "function";
+
+  const faviconUrl = (resourceId) => {
+    const host = propertyHost(resourceId);
+    if (!host || !localFavicons) {
+      return null;
+    }
+    const pageUrl = resourceId.startsWith("sc-domain:") ? `https://${host}/` : resourceId;
+    return globalThis.chrome.runtime.getURL(
+      `/_favicon/?pageUrl=${encodeURIComponent(pageUrl)}&size=32`,
+    );
+  };
+
+  return { parse, build, propertyLabel, faviconUrl };
 })();

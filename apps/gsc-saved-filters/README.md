@@ -4,25 +4,24 @@ Save the regex filters you use in Google Search Console and apply them again in 
 
 ## Starter pack
 
-On install the extension saves 19 popular SEO regex filters, each checked against a live Search Console property:
+On install the extension saves 26 popular SEO regex filters:
 
-| Query                                                               | Page                                          |
-| ------------------------------------------------------------------- | --------------------------------------------- |
-| Questions, How-to and guides                                        | Homepage, Everything but the homepage         |
-| Long-tail (5+ words), AI-style prompts (10+ words), Prompt phrasing | Blog and articles, Docs and help              |
-| Head terms (1-2 words)                                              | URLs with parameters, Deep pages (3+ folders) |
-| Comparisons and alternatives, Commercial intent, Free               | Pagination and archives                       |
-| Year in query, Local intent                                         | Uppercase in URL                              |
+| Query                                                                                 | Page                                          |
+| ------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Questions, How-to and guides, Contains a question mark                                | Homepage, Everything but the homepage         |
+| Long-tail (5+ words), Conversational queries (8+ words), AI-style prompts (10+ words) | Blog and articles, Docs and help              |
+| Long queries (80+ characters), Prompt phrasing, Recommendation asks                   | URLs with parameters, Deep pages (3+ folders) |
+| Head terms (1-2 words), Comparisons and alternatives, Switching from a competitor     | Pagination and archives                       |
+| Commercial intent, Free, Year in query, Local intent, Troubleshooting                 | Uppercase in URL                              |
+| AI fan-out (site: official)                                                           |                                               |
 
-Delete the ones you don't need; they stay deleted. **Restore starter filters** on the settings page brings them back, and **Brand filters** turns your brand names into a Brand and a Non-brand query filter.
+Delete the ones you don't need; they stay deleted. When an update adds starter filters, only the new ones are saved. **Restore starter filters** on the settings page brings them back, and **Brand filters** turns your brand names into a Brand and a Non-brand query filter.
 
 Search Console matches regex without caring about case, so `notra` and `NOTRA` find the same queries. Start an expression with `(?-i)` to make it case-sensitive, as the Uppercase in URL filter does.
 
 ## Apply from the toolbar
 
-Click the extension on any Search Console page. The popup shows the property you're on and a **Search results / Gen AI** switch, and every saved filter gets an **Apply** button. Apply loads that report with the filter already set, keeping the date range and any other filters on the page. Filters saved for any dimension offer **Page** and **Query**.
-
-The Generative AI report only filters by page, so query filters are greyed out there.
+Click the extension on any Search Console page. The popup shows the property you're on, and every saved filter gets an **Apply** button. Apply loads the Performance report with the filter already set. On the Performance report it keeps the date range and any other filters on the page. Filters saved for any dimension offer **Page** and **Query**.
 
 Off Search Console, Apply opens a new tab on the last property you visited.
 
@@ -49,7 +48,7 @@ Import lives on the settings page because the browser closes the toolbar popup a
 
 ## Storage and permissions
 
-Saved filters and settings live in `storage.sync`, so they follow your browser profile across devices. Recent filters and the last property stay in `storage.local`. Nothing leaves the browser.
+Saved filters and settings live in `storage.sync`, so they follow your browser profile across devices. Recent filters and the last property stay in `storage.local`. Nothing leaves the browser: the extension makes no network requests of its own. In Chrome the popup shows each property's icon from the browser's own favicon cache (the `favicon` permission); the Firefox build drops that permission and shows a generic icon.
 
 The extension asks for `storage` and `activeTab`. `activeTab` lets the popup read the address of the tab you clicked it on, to know the property and report.
 

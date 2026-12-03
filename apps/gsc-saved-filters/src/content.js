@@ -175,7 +175,9 @@
     .title { font-size: 12px; font-weight: 500; letter-spacing: .02em; text-transform: uppercase; color: #5f6368; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto; }
     .chip { font: inherit; font-size: 13px; line-height: 18px; border: 1px solid #dadce0; background: #fff; color: #3c4043; border-radius: 16px; padding: 4px 12px; cursor: pointer; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip, .link { touch-action: manipulation; }
     .chip:hover { background: #f1f3f4; }
+    .link:hover:not(:disabled) { text-decoration: underline; }
     .chip:focus-visible, .link:focus-visible, .field:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
     .chip.recent { border-style: dashed; }
     .neg { color: #d93025; font-weight: 500; margin-right: 4px; }
@@ -200,7 +202,7 @@
     const button = el("button", {
       className: recent ? "chip recent" : "chip",
       type: "button",
-      title: `${filter.negate ? "Doesn't match" : "Matches"}: ${filter.expression}\n${hint}`,
+      title: `${filter.negate ? "Doesn’t match" : "Matches"}: ${filter.expression}\n${hint}`,
     });
     if (filter.negate) {
       button.append(el("span", { className: "neg", textContent: "≠" }));
@@ -316,7 +318,9 @@
       if (saving) {
         const name = el("input", {
           className: "field",
-          placeholder: "Name, e.g. Blog posts",
+          placeholder: "Name, e.g. Blog posts…",
+          ariaLabel: "Filter name",
+          autocomplete: "off",
           maxLength: 80,
         });
         const confirm = el("button", { className: "link", type: "button", textContent: "Save" });
@@ -376,7 +380,7 @@
       }
 
       if (error) {
-        children.push(el("span", { className: "error", textContent: error }));
+        children.push(el("span", { className: "error", role: "alert", textContent: error }));
       }
 
       panel.replaceChildren(...children);

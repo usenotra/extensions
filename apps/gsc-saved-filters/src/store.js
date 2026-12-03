@@ -9,6 +9,13 @@ globalThis.GscStore = (() => {
     starterFilters,
     recentLimit,
     defaultSettings,
+    groupsKey,
+    propertiesKey,
+    propertiesLimit,
+    collapsedKey,
+    seoGroup,
+    defaultGroup,
+    brandGroup,
   } = globalThis.GSC_FILTERS;
   const api = globalThis.browser ?? globalThis.chrome;
 
@@ -17,12 +24,17 @@ globalThis.GscStore = (() => {
     a.dimension === b.dimension &&
     Boolean(a.negate) === Boolean(b.negate);
 
+  const groupOf = (filter) =>
+    (typeof filter.group === "string" && filter.group.trim()) ||
+    (starterFilters.some((starter) => sameFilter(starter, filter)) ? seoGroup : defaultGroup);
+
   const normalize = (filter) => ({
     id: filter.id ?? crypto.randomUUID(),
     name: filter.name.trim(),
     dimension: filter.dimension || "any",
     negate: Boolean(filter.negate),
     expression: filter.expression,
+    group: groupOf(filter),
     updatedAt: Date.now(),
   });
 
@@ -30,8 +42,69 @@ globalThis.GscStore = (() => {
     const all = await api.storage.sync.get(null);
     return Object.entries(all)
       .filter(([key]) => key.startsWith(storagePrefix))
-      .map(([, value]) => value)
+      .map(([, value]) => ({ ...value, group: groupOf(value) }))
       .sort((a, b) => a.name.localeCompare(b.name));
+  };
+
+  const storedGroups = async () => (await api.storage.sync.get(groupsKey))[groupsKey] ?? [];
+
+  const groups = async () => {
+    const [stored, filters] = await Promise.all([storedGroups(), list()]);
+    const derived = [...new Set(filters.map((filter) => filter.group))].filter(
+      (name) => !stored.includes(name),
+    );
+    const rank = (name) => (name === defaultGroup ? 0 : name === seoGroup ? 2 : 1);
+    derived.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    return [...stored, ...derived];
+  };
+
+  const createGroup = async (name) => {
+    const clean = name.trim();
+    const current = await groups();
+    if (!clean || current.includes(clean)) {
+      return false;
+    }
+    await api.storage.sync.set({ [groupsKey]: [clean, ...current] });
+    return true;
+  };
+
+  const renameGroup = async (from, to) => {
+    const clean = to.trim();
+    const current = await groups();
+    if (!clean || clean === from || current.includes(clean)) {
+      return false;
+    }
+    const moved = (await list()).filter((filter) => filter.group === from);
+    await api.storage.sync.set({
+      [groupsKey]: current.map((name) => (name === from ? clean : name)),
+      ...Object.fromEntries(
+        moved.map((filter) => [storagePrefix + filter.id, { ...filter, group: clean }]),
+      ),
+    });
+    const collapsed = await collapsedGroups();
+    if (collapsed.includes(from)) {
+      await setCollapsed(clean, true);
+    }
+    return true;
+  };
+
+  const deleteGroup = async (name) => {
+    const doomed = (await list()).filter((filter) => filter.group === name);
+    if (doomed.length) {
+      await api.storage.sync.remove(doomed.map((filter) => storagePrefix + filter.id));
+    }
+    await api.storage.sync.set({
+      [groupsKey]: (await storedGroups()).filter((item) => item !== name),
+    });
+    return doomed.length;
+  };
+
+  const collapsedGroups = async () =>
+    (await api.storage.local.get(collapsedKey))[collapsedKey] ?? [];
+
+  const setCollapsed = async (name, collapsed) => {
+    const current = (await collapsedGroups()).filter((item) => item !== name);
+    await api.storage.local.set({ [collapsedKey]: collapsed ? [...current, name] : current });
   };
 
   const save = async (filter) => {
@@ -78,11 +151,12 @@ globalThis.GscStore = (() => {
   };
 
   const exportJson = async () => {
-    const filters = (await list()).map(({ name, dimension, negate, expression }) => ({
+    const filters = (await list()).map(({ name, dimension, negate, expression, group }) => ({
       name,
       dimension,
       negate,
       expression,
+      group,
     }));
     return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), filters }, null, 2);
   };
@@ -119,14 +193,30 @@ globalThis.GscStore = (() => {
 
   const lastProperty = async () => (await api.storage.local.get(contextKey))[contextKey] ?? null;
 
+  const sortKey = (property) => property.resourceId.replace(/^(sc-domain:|https?:\/\/)/, "");
+
+  const properties = async () => (await api.storage.local.get(propertiesKey))[propertiesKey] ?? [];
+
   const rememberProperty = async (context) => {
     if (!context) {
       return;
     }
     const value = { account: context.account, resourceId: context.resourceId };
+    const same = (item) => item.account === value.account && item.resourceId === value.resourceId;
+    const known = await properties();
+    const next = known.some(same)
+      ? known
+      : [...known, value].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
     const current = await lastProperty();
-    if (current?.account !== value.account || current?.resourceId !== value.resourceId) {
-      await api.storage.local.set({ [contextKey]: value });
+    const patch = {};
+    if (!current || !same(current)) {
+      patch[contextKey] = value;
+    }
+    if (next !== known) {
+      patch[propertiesKey] = next.slice(-propertiesLimit);
+    }
+    if (Object.keys(patch).length) {
+      await api.storage.local.set(patch);
     }
   };
 
@@ -141,10 +231,13 @@ globalThis.GscStore = (() => {
       return 0;
     }
     await api.storage.sync.set({ [starterKey]: starterVersion });
-    return (await importFilters(starterFilters, { replace: false })).added;
+    const unseen = starterFilters.filter((item) => (item.since ?? 1) > seen);
+    return (await importFilters(withSeoGroup(unseen), { replace: false })).added;
   };
 
-  const restoreStarters = () => importFilters(starterFilters, { replace: false });
+  const withSeoGroup = (filters) => filters.map((filter) => ({ ...filter, group: seoGroup }));
+
+  const restoreStarters = () => importFilters(withSeoGroup(starterFilters), { replace: false });
 
   const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -152,8 +245,8 @@ globalThis.GscStore = (() => {
     const expression = terms.map(escapeRegex).join("|");
     return importFilters(
       [
-        { name: "Brand", dimension: "query", negate: false, expression },
-        { name: "Non-brand", dimension: "query", negate: true, expression },
+        { name: "Brand", dimension: "query", negate: false, expression, group: brandGroup },
+        { name: "Non-brand", dimension: "query", negate: true, expression, group: brandGroup },
       ],
       { replace: false },
     );
@@ -165,6 +258,12 @@ globalThis.GscStore = (() => {
 
   return {
     list,
+    groups,
+    createGroup,
+    renameGroup,
+    deleteGroup,
+    collapsedGroups,
+    setCollapsed,
     save,
     remove,
     parseExport,
@@ -181,6 +280,7 @@ globalThis.GscStore = (() => {
     restoreStarters,
     addBrandFilters,
     lastProperty,
+    properties,
     rememberProperty,
     activeTab,
     openUrl,

@@ -12,7 +12,12 @@ const watching = process.argv.includes("--watch");
 const manifestFor = (manifest, target, version) => {
   const { browser_specific_settings: gecko, ...rest } = manifest;
   return target === "firefox"
-    ? { ...rest, version, browser_specific_settings: gecko }
+    ? {
+        ...rest,
+        permissions: rest.permissions.filter((permission) => permission !== "favicon"),
+        version,
+        browser_specific_settings: gecko,
+      }
     : { ...rest, version };
 };
 

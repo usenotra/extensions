@@ -66,12 +66,16 @@
     try {
       filters = store.parseExport(await file.text());
     } catch {
-      say(importStatus, `"${file.name}" isn't a filters export.`, true);
+      say(
+        importStatus,
+        `“${file.name}” isn’t a filters export. Export from this extension and try again.`,
+        true,
+      );
       return;
     }
     if (
       replace &&
-      !confirm(`Replace all your saved filters with the ${filters.length} in "${file.name}"?`)
+      !confirm(`Replace all your saved filters with the ${filters.length} in “${file.name}”?`)
     ) {
       return;
     }
@@ -97,6 +101,7 @@
     dim.textContent = dimensionLabel(item.dimension);
     const expr = document.createElement("div");
     expr.className = "expr";
+    expr.translate = false;
     if (item.negate) {
       const neg = document.createElement("span");
       neg.className = "neg";

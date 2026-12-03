@@ -4,6 +4,13 @@ globalThis.GSC_FILTERS = {
   settingsKey: "settings",
   contextKey: "lastProperty",
   starterKey: "starterVersion",
+  groupsKey: "groups",
+  propertiesKey: "properties",
+  propertiesLimit: 50,
+  collapsedKey: "collapsedGroups",
+  seoGroup: "SEO",
+  defaultGroup: "My filters",
+  brandGroup: "Brand",
   recentLimit: 8,
   maxExpressionLength: 4096,
   defaultSettings: {
@@ -16,7 +23,7 @@ globalThis.GSC_FILTERS = {
     notMatchesRegex: "Doesn't match regex",
     apply: "Apply",
   },
-  starterVersion: 1,
+  starterVersion: 2,
   starterFilters: [
     {
       name: "Questions",
@@ -114,6 +121,57 @@ globalThis.GSC_FILTERS = {
       dimension: "page",
       negate: false,
       expression: "(?-i)^https?://[^/]+/[^?#]*[A-Z]",
+    },
+    {
+      name: "Conversational queries (8+ words)",
+      dimension: "query",
+      negate: false,
+      expression: "^(\\S+\\s+){7,}\\S+$",
+      since: 2,
+    },
+    {
+      name: "Long queries (80+ characters)",
+      dimension: "query",
+      negate: false,
+      expression: "^.{80,}$",
+      since: 2,
+    },
+    {
+      name: "Contains a question mark",
+      dimension: "query",
+      negate: false,
+      expression: "\\?",
+      since: 2,
+    },
+    {
+      name: "Recommendation asks",
+      dimension: "query",
+      negate: false,
+      expression: "^(recommend|suggest|compare|explain|best|top)\\b",
+      since: 2,
+    },
+    {
+      name: "Switching from a competitor",
+      dimension: "query",
+      negate: false,
+      expression:
+        "\\b(switch(ing)? (from|to)|migrat(e|ing|ion) (from|to)|replacement for|move from)\\b",
+      since: 2,
+    },
+    {
+      name: "Troubleshooting",
+      dimension: "query",
+      negate: false,
+      expression:
+        "\\b(not working|error|fix|issue|problem|broken|fails?|won't|can't|doesn't work)\\b",
+      since: 2,
+    },
+    {
+      name: "AI fan-out (site: official)",
+      dimension: "query",
+      negate: false,
+      expression: "site:.*official|official.*site:",
+      since: 2,
     },
   ],
   dimensions: [
