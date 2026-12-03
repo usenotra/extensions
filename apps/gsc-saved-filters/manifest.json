@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Search Console Saved Filters",
+  "version": "1.0.0",
+  "description": "Save and reuse custom regex filters in Google Search Console reports.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Saved filters",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://search.google.com/search-console*"],
+      "js": ["src/constants.js", "src/store.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gsc-saved-filters@usenotra.com",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
