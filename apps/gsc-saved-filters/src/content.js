@@ -52,11 +52,7 @@
     );
 
   const findSelects = (dialog) =>
-    [
-      ...dialog.querySelectorAll(
-        '[role="listbox"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="true"]',
-      ),
-    ].filter(
+    [...dialog.querySelectorAll('[role="combobox"], [aria-haspopup="listbox"]')].filter(
       (el, _, all) =>
         isVisible(el) &&
         !el.closest(`[${HOST_ATTR}]`) &&
@@ -111,7 +107,14 @@
       return false;
     }
     press(option);
-    return Boolean(await waitFor(() => selectedLabel(trigger).startsWith(label), 1000));
+    return Boolean(
+      await waitFor(
+        () =>
+          selectedLabel(trigger).startsWith(label) &&
+          trigger.getAttribute("aria-expanded") !== "true",
+        1000,
+      ),
+    );
   };
 
   const setValue = (input, value) => {
@@ -167,7 +170,7 @@
 
   const STYLES = `
     :host { all: initial; display: block; font-family: "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; }
-    .panel { border: 1px solid #dadce0; border-radius: 8px; padding: 10px 12px; margin: 12px 0 4px; display: grid; gap: 8px; }
+    .panel { border: 1px solid #dadce0; border-radius: 8px; padding: 10px 12px; margin: 4px 24px 8px; display: grid; gap: 8px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .title { font-size: 12px; font-weight: 500; letter-spacing: .02em; text-transform: uppercase; color: #5f6368; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto; }
