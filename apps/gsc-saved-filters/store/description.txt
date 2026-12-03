@@ -1,13 +1,14 @@
-Search Console Saved Filters lets you save the regex filters you use in Google Search Console and apply them again with one click, so you stop retyping the same expressions every time you open the Performance report.
+Search Console Saved Filters lets you save the regex filters you use in Google Search Console and apply any of them to a property with one click. Instead of retyping the same expressions every time you open the Performance report, you keep them in groups in the extension's popup and reuse them on every property you manage.
 
-Click the extension icon on any Search Console page to see your saved filters in collapsible groups. The Apply button loads the Performance report for the property you picked with that filter already set, and it keeps your date range and other filters when you are already on that report. A dropdown at the top lists every property you have opened in Search Console, so you can switch properties without leaving the popup.
+Main features:
 
-Inside Search Console the extension adds a panel to the Page and Query filter dialogs. The panel lists your saved filters for that dimension, remembers the regex filters you typed by hand and lets you save the current expression under a name.
+- The Apply button opens the Performance report for the chosen property with the filter already set, and it keeps your date range when you are already on that report.
+- A property dropdown lists every Search Console property you have opened, so you can switch properties from the popup.
+- Groups keep filters for each client, site or topic apart, and you can collapse, rename or delete any group.
+- An SEO group comes with 26 regex filters for questions, conversational queries, comparisons, commercial intent, troubleshooting searches, blog pages, docs pages and URLs with parameters.
+- A panel inside the Page and Query filter dialogs lists your saved filters, remembers regex filters you typed by hand and saves the current expression under a name.
+- The brand helper turns your brand names and their misspellings into a Brand filter and a Non-brand filter.
+- The editor warns you about lookarounds, backreferences and expressions over 4,096 characters, which Search Console's RE2 engine rejects.
+- Export and import move your filters and groups between browsers or teammates as a JSON file.
 
-The extension comes with an SEO group of 26 regex filters for question queries, conversational queries of eight or more words, comparison and alternatives searches, commercial intent, troubleshooting searches, blog and docs pages and URLs with parameters. You can rename that group, delete the filters you don't need and create your own groups for each client or project. The brand helper on the settings page turns your brand names and their misspellings into a Brand filter and a Non-brand filter.
-
-Search Console matches expressions with RE2, so the editor warns you about lookarounds, backreferences and expressions longer than 4,096 characters before you save them. Export writes every filter and group to a JSON file, and import adds a teammate's file to your list while skipping filters you already have.
-
-Your saved filters live in your browser's sync storage and follow your browser profile to your other devices. The extension makes no network requests of its own and sends no data to Notra or anyone else. It requests the storage, activeTab and favicon permissions, and it shows each property's icon from the favicon cache Chrome already keeps on your device.
-
-Search Console Saved Filters is made by Notra. Learn more at https://usenotra.com.
+Your filters stay in your browser's sync storage. The extension makes no network requests of its own and sends no data to Notra or anyone else. It is made by Notra, and you can learn more at https://usenotra.com.

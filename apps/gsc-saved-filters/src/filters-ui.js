@@ -113,7 +113,12 @@
   };
 
   const svg = (paths) =>
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+  const svgParser = new DOMParser();
+
+  const iconNode = (markup) =>
+    document.importNode(svgParser.parseFromString(markup, "image/svg+xml").documentElement, true);
 
   const ICONS = {
     more: svg(
@@ -178,7 +183,7 @@
         if (entry.iconNode) {
           item.append(entry.iconNode);
         } else {
-          item.innerHTML = entry.icon;
+          item.append(iconNode(entry.icon));
         }
         const labelNode = Object.assign(document.createElement("span"), {
           className: "menu-label",
@@ -203,7 +208,7 @@
           );
         }
         if (entry.checked) {
-          item.insertAdjacentHTML("beforeend", ICONS.check);
+          item.append(iconNode(ICONS.check));
         }
         item.addEventListener("click", () => {
           menu.hidePopover();
@@ -298,7 +303,7 @@
       ariaHasPopup: "menu",
       ariaExpanded: "false",
     });
-    more.innerHTML = ICONS.more;
+    more.append(iconNode(ICONS.more));
     more.addEventListener("click", () =>
       openMenu(more, [
         {
@@ -379,9 +384,9 @@
   const faviconNode = (resourceId) => {
     const url = gscUrl.faviconUrl(resourceId);
     if (!url) {
-      const holder = document.createElement("span");
-      holder.innerHTML = ICONS.globe;
-      return holder.firstElementChild;
+      const globe = iconNode(ICONS.globe);
+      globe.classList.add("apply-favicon", "is-generic");
+      return globe;
     }
     const icon = Object.assign(document.createElement("img"), {
       className: "apply-favicon",
@@ -422,7 +427,7 @@
     label.append(property, target.tabId ? "" : " (new tab)");
     const chevron = document.createElement("span");
     chevron.className = "apply-chevron";
-    chevron.innerHTML = ICONS.chevronDown;
+    chevron.append(iconNode(ICONS.chevronDown));
     button.append(faviconNode(target.context.resourceId), label, chevron);
     button.addEventListener("click", () =>
       openMenu(
@@ -531,7 +536,7 @@
       ariaExpanded: String(open),
       disabled: searching,
     });
-    toggle.innerHTML = ICONS.chevron;
+    toggle.append(iconNode(ICONS.chevron));
     const title = Object.assign(document.createElement("span"), {
       className: "group-name",
       textContent: group,
@@ -549,7 +554,7 @@
       ariaHasPopup: "menu",
       ariaExpanded: "false",
     });
-    more.innerHTML = ICONS.more;
+    more.append(iconNode(ICONS.more));
     more.addEventListener("click", () => groupMenu(more, group, filters.length));
     head.append(toggle, more);
     section.append(head);

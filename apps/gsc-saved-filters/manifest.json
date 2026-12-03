@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Search Console Saved Filters",
   "version": "1.0.0",
-  "description": "Save and reuse custom regex filters in Google Search Console reports.",
+  "description": "Save regex filters for Google Search Console, sort them into groups and apply any of them to a property in one click.",
   "permissions": ["storage", "activeTab", "favicon"],
   "action": {
     "default_title": "Saved filters",

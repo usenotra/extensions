@@ -769,3 +769,7 @@ html.popup body {
 html.popup .topbar {
   margin-top: 0;
 }
+
+.apply-favicon.is-generic {
+  color: var(--muted);
+}

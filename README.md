@@ -16,3 +16,7 @@ pnpm check          # oxlint + oxfmt
 ```
 
 Each extension builds a `dist/chrome` and a `dist/firefox` folder plus a zip of each for the stores.
+
+## License
+
+[MIT](LICENSE), copyright Notra, Inc. The bundled Inter font is under the [SIL Open Font License](apps/gsc-saved-filters/src/fonts/OFL.txt).
