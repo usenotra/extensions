@@ -8,6 +8,42 @@
   const clickAction = document.getElementById("click-action");
   const showRecent = document.getElementById("show-recent");
   const settingsStatus = document.getElementById("settings-status");
+  const starterStatus = document.getElementById("starter-status");
+  const brandTerms = document.getElementById("brand-terms");
+
+  document.getElementById("restore-starters").addEventListener("click", async () => {
+    const { added } = await store.restoreStarters();
+    say(
+      starterStatus,
+      added ? `Restored ${added} starter filters.` : "All starter filters are already saved.",
+    );
+  });
+
+  const addBrand = async () => {
+    const terms = brandTerms.value
+      .split(",")
+      .map((term) => term.trim())
+      .filter(Boolean);
+    if (!terms.length) {
+      say(starterStatus, "Type at least one brand name.", true);
+      brandTerms.focus();
+      return;
+    }
+    const { added } = await store.addBrandFilters(terms);
+    brandTerms.value = "";
+    say(
+      starterStatus,
+      added ? "Added Brand and Non-brand filters." : "Those brand filters are already saved.",
+    );
+  };
+
+  document.getElementById("add-brand").addEventListener("click", addBrand);
+  brandTerms.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addBrand();
+    }
+  });
 
   const dimensionLabel = (value) =>
     dimensions.find((item) => item.value === value)?.label ??

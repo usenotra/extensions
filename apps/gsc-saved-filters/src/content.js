@@ -467,6 +467,7 @@
   setInterval(trackProperty, 2000);
   trackProperty();
 
+  store.ensureStarters().catch(() => 0);
   store.onChange(rerenderAll);
   scan();
 })();

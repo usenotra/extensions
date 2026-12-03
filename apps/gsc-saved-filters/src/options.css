@@ -246,6 +246,12 @@ code {
   margin-top: 8px;
 }
 
+.brand-input {
+  margin-top: 8px;
+  max-width: 420px;
+}
+
+#starter-status,
 #import-status.error {
   color: var(--danger);
 }

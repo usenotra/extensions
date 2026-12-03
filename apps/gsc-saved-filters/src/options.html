@@ -73,6 +73,43 @@
         <p class="hint" id="status" role="status"></p>
       </section>
 
+      <section aria-labelledby="starter-heading">
+        <h2 id="starter-heading">Starter pack</h2>
+        <p class="desc">
+          The extension comes with 19 popular SEO regex filters: questions, long-tail and AI-style
+          prompts, comparison and commercial intent, homepage, blog, docs, parameters and more.
+          Search Console matches them without caring about case.
+        </p>
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="label">Brand filters</div>
+              <div class="muted">
+                Your brand names and misspellings, separated by commas. Adds a Brand and a Non-brand
+                query filter.
+              </div>
+              <input
+                id="brand-terms"
+                class="brand-input"
+                placeholder="notra, usenotra, no tra"
+                aria-label="Brand names"
+              />
+            </div>
+            <button type="button" class="secondary" id="add-brand">Add brand filters</button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="label">Restore starter filters</div>
+              <div class="muted">
+                Adds back any starter filter you deleted. Your own filters stay as they are.
+              </div>
+            </div>
+            <button type="button" class="secondary" id="restore-starters">Restore</button>
+          </div>
+        </div>
+        <p class="hint" id="starter-status" role="status"></p>
+      </section>
+
       <section aria-labelledby="transfer-heading">
         <h2 id="transfer-heading">Import and export</h2>
         <p class="desc">

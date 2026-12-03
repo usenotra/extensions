@@ -2,6 +2,22 @@
 
 Save the regex filters you use in Google Search Console and apply them again in one click, in the Performance report and the Generative AI report.
 
+## Starter pack
+
+On install the extension saves 19 popular SEO regex filters, each checked against a live Search Console property:
+
+| Query                                                               | Page                                          |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| Questions, How-to and guides                                        | Homepage, Everything but the homepage         |
+| Long-tail (5+ words), AI-style prompts (10+ words), Prompt phrasing | Blog and articles, Docs and help              |
+| Head terms (1-2 words)                                              | URLs with parameters, Deep pages (3+ folders) |
+| Comparisons and alternatives, Commercial intent, Free               | Pagination and archives                       |
+| Year in query, Local intent                                         | Uppercase in URL                              |
+
+Delete the ones you don't need; they stay deleted. **Restore starter filters** on the settings page brings them back, and **Brand filters** turns your brand names into a Brand and a Non-brand query filter.
+
+Search Console matches regex without caring about case, so `notra` and `NOTRA` find the same queries. Start an expression with `(?-i)` to make it case-sensitive, as the Uppercase in URL filter does.
+
 ## Apply from the toolbar
 
 Click the extension on any Search Console page. The popup shows the property you're on and a **Search results / Gen AI** switch, and every saved filter gets an **Apply** button. Apply loads that report with the filter already set, keeping the date range and any other filters on the page. Filters saved for any dimension offer **Page** and **Query**.

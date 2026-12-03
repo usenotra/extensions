@@ -332,5 +332,9 @@
   });
 
   store.onChange(render);
-  initApply().finally(render);
+  store
+    .ensureStarters()
+    .catch(() => 0)
+    .then(initApply)
+    .finally(render);
 })();

@@ -1,6 +1,15 @@
 globalThis.GscStore = (() => {
-  const { storagePrefix, recentKey, settingsKey, contextKey, recentLimit, defaultSettings } =
-    globalThis.GSC_FILTERS;
+  const {
+    storagePrefix,
+    recentKey,
+    settingsKey,
+    contextKey,
+    starterKey,
+    starterVersion,
+    starterFilters,
+    recentLimit,
+    defaultSettings,
+  } = globalThis.GSC_FILTERS;
   const api = globalThis.browser ?? globalThis.chrome;
 
   const sameFilter = (a, b) =>
@@ -126,6 +135,30 @@ globalThis.GscStore = (() => {
   const openUrl = (url, tabId) =>
     tabId ? api.tabs.update(tabId, { url }) : api.tabs.create({ url });
 
+  const ensureStarters = async () => {
+    const seen = (await api.storage.sync.get(starterKey))[starterKey] ?? 0;
+    if (seen >= starterVersion) {
+      return 0;
+    }
+    await api.storage.sync.set({ [starterKey]: starterVersion });
+    return (await importFilters(starterFilters, { replace: false })).added;
+  };
+
+  const restoreStarters = () => importFilters(starterFilters, { replace: false });
+
+  const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const addBrandFilters = (terms) => {
+    const expression = terms.map(escapeRegex).join("|");
+    return importFilters(
+      [
+        { name: "Brand", dimension: "query", negate: false, expression },
+        { name: "Non-brand", dimension: "query", negate: true, expression },
+      ],
+      { replace: false },
+    );
+  };
+
   const onChange = (callback) => api.storage.onChanged.addListener(callback);
 
   const openSettings = () => api.runtime.openOptionsPage();
@@ -144,6 +177,9 @@ globalThis.GscStore = (() => {
     saveSettings,
     onChange,
     openSettings,
+    ensureStarters,
+    restoreStarters,
+    addBrandFilters,
     lastProperty,
     rememberProperty,
     activeTab,
