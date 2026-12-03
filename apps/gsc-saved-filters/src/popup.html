@@ -10,12 +10,15 @@
       <h1>Saved filters</h1>
       <div class="actions">
         <button type="button" class="link" id="export">Export</button>
-        <label class="link" for="import">Import</label>
-        <input type="file" id="import" accept="application/json" hidden />
+        <button type="button" class="link" id="open-settings">Settings</button>
       </div>
     </header>
 
-    <form id="form" autocomplete="off">
+    <div id="apply-bar" class="apply-bar" hidden></div>
+
+    <button type="button" class="link new-filter" id="new-filter">+ New filter</button>
+
+    <form id="form" autocomplete="off" data-collapsible hidden>
       <input type="hidden" name="id" />
       <label>
         <span>Name</span>
@@ -55,6 +58,7 @@
     <p class="hint" id="status"></p>
     <script src="constants.js"></script>
     <script src="store.js"></script>
-    <script src="popup.js"></script>
+    <script src="gsc-url.js"></script>
+    <script src="filters-ui.js"></script>
   </body>
 </html>

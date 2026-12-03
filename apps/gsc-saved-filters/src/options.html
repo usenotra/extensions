@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search Console Saved Filters: Settings</title>
+    <link rel="icon" href="../icons/32.png" />
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <img src="../icons/48.png" alt="" width="40" height="40" />
+        <div>
+          <h1>Search Console Saved Filters</h1>
+          <p class="sub">
+            Manage your saved regex filters, move them between browsers and tune how the panel
+            behaves.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="saved-heading">
+        <div class="section-head">
+          <h2 id="saved-heading">Saved filters <span class="count" id="count">0</span></h2>
+          <input
+            type="search"
+            id="search"
+            class="search"
+            placeholder="Search by name or regex"
+            aria-label="Search saved filters"
+          />
+        </div>
+        <div class="split">
+          <form id="form" autocomplete="off">
+            <input type="hidden" name="id" />
+            <label>
+              <span>Name</span>
+              <input name="name" required maxlength="80" placeholder="Blog posts" />
+            </label>
+            <div class="grid">
+              <label>
+                <span>Dimension</span>
+                <select name="dimension"></select>
+              </label>
+              <label>
+                <span>Match</span>
+                <select name="negate">
+                  <option value="false">Matches regex</option>
+                  <option value="true">Doesn't match regex</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Expression (RE2)</span>
+              <textarea
+                name="expression"
+                required
+                rows="4"
+                spellcheck="false"
+                placeholder="^https://usenotra\.com/blog/"
+              ></textarea>
+            </label>
+            <p class="hint" id="hint" hidden></p>
+            <div class="buttons">
+              <button type="button" class="link" id="cancel" hidden>Cancel</button>
+              <button type="submit" class="primary" id="submit">Save filter</button>
+            </div>
+          </form>
+          <div id="list" class="list"></div>
+        </div>
+        <p class="hint" id="status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="transfer-heading">
+        <h2 id="transfer-heading">Import and export</h2>
+        <p class="desc">
+          Export writes every saved filter to a JSON file. Import reads a file exported here or by a
+          teammate.
+        </p>
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="label">Export</div>
+              <div class="muted">
+                Download all saved filters as <code>search-console-filters.json</code>.
+              </div>
+            </div>
+            <button type="button" class="secondary" id="export">Export filters</button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="label">Import</div>
+              <fieldset class="choices">
+                <legend class="muted">When importing</legend>
+                <label class="choice"
+                  ><input type="radio" name="import-mode" value="merge" checked /> Add to my filters
+                  and skip duplicates</label
+                >
+                <label class="choice"
+                  ><input type="radio" name="import-mode" value="replace" /> Replace all my
+                  filters</label
+                >
+              </fieldset>
+            </div>
+            <label class="secondary file" for="import">Choose file</label>
+            <input type="file" id="import" accept="application/json,.json" hidden />
+          </div>
+        </div>
+        <p class="hint" id="import-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="recent-heading">
+        <div class="section-head">
+          <h2 id="recent-heading">Recent</h2>
+          <button type="button" class="link danger" id="clear-recent">Clear recent</button>
+        </div>
+        <p class="desc">
+          Regex filters you applied by hand, newest first. Save the ones worth keeping.
+        </p>
+        <div id="recent" class="list"></div>
+      </section>
+
+      <section aria-labelledby="behaviour-heading">
+        <h2 id="behaviour-heading">Behaviour</h2>
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="label">Clicking a saved filter</div>
+              <div class="muted">Hold Alt while clicking to do the other one.</div>
+            </div>
+            <select id="click-action" aria-label="Clicking a saved filter">
+              <option value="apply">Fills and applies it</option>
+              <option value="fill">Only fills the dialog</option>
+            </select>
+          </div>
+          <div class="row">
+            <div>
+              <div class="label">Remember recent filters</div>
+              <div class="muted">
+                Show regex filters you applied by hand under Recent in the filter dialog.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="show-recent" />
+              <span aria-hidden="true"></span>
+              <span class="sr-only">Remember recent filters</span>
+            </label>
+          </div>
+        </div>
+        <p class="hint" id="settings-status" role="status"></p>
+      </section>
+    </main>
+    <script src="constants.js"></script>
+    <script src="store.js"></script>
+    <script src="gsc-url.js"></script>
+    <script src="filters-ui.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

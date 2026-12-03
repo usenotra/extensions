@@ -193,11 +193,14 @@
     return node;
   };
 
-  const chip = (filter, dialog, { recent, onError }) => {
+  const chip = (filter, dialog, { recent, onError, fillByDefault }) => {
+    const hint = fillByDefault
+      ? "Click to fill · Alt+click to apply"
+      : "Click to apply · Alt+click to fill only";
     const button = el("button", {
       className: recent ? "chip recent" : "chip",
       type: "button",
-      title: `${filter.negate ? "Doesn't match" : "Matches"}: ${filter.expression}\nClick to apply · Alt+click to fill only`,
+      title: `${filter.negate ? "Doesn't match" : "Matches"}: ${filter.expression}\n${hint}`,
     });
     if (filter.negate) {
       button.append(el("span", { className: "neg", textContent: "≠" }));
@@ -206,7 +209,9 @@
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      applyFilter(dialog, filter, !event.altKey).catch((error) => onError(error.message));
+      applyFilter(dialog, filter, fillByDefault === event.altKey).catch((error) =>
+        onError(error.message),
+      );
     });
     return button;
   };
@@ -251,11 +256,16 @@
         return;
       }
       const dimension = dimensionOf(dialog);
-      const [saved, recent] = await Promise.all([store.list(), store.recent()]);
+      const [saved, recent, settings] = await Promise.all([
+        store.list(),
+        store.recent(),
+        store.settings(),
+      ]);
+      const fillByDefault = settings.clickAction === "fill";
       const visible = showAll
         ? saved
         : saved.filter((item) => item.dimension === "any" || item.dimension === dimension);
-      const recentVisible = recent
+      const recentVisible = (settings.showRecent ? recent : [])
         .filter((item) => showAll || item.dimension === dimension)
         .filter((item) => !saved.some((s) => store.sameFilter(s, item)));
       const onError = (message) => {
@@ -282,7 +292,7 @@
           ? el(
               "div",
               { className: "chips" },
-              visible.map((item) => chip(item, dialog, { onError })),
+              visible.map((item) => chip(item, dialog, { onError, fillByDefault })),
             )
           : el("span", {
               className: "muted",
@@ -296,7 +306,9 @@
           el(
             "div",
             { className: "chips" },
-            recentVisible.map((item) => chip(item, dialog, { recent: true, onError })),
+            recentVisible.map((item) =>
+              chip(item, dialog, { recent: true, onError, fillByDefault }),
+            ),
           ),
         );
       }
@@ -388,9 +400,9 @@
     }
   };
 
-  const rememberApplied = (dialog) => {
+  const rememberApplied = async (dialog) => {
     const state = readState(dialog);
-    if (state.isRegex && state.expression) {
+    if (state.isRegex && state.expression && (await store.settings()).showRecent) {
       store.pushRecent({
         name: state.expression,
         dimension: state.dimension,
@@ -444,6 +456,16 @@
     attributes: true,
     attributeFilter: ["aria-hidden"],
   });
+
+  let lastHref = "";
+  const trackProperty = () => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      store.rememberProperty(globalThis.GscUrl.parse(location.href));
+    }
+  };
+  setInterval(trackProperty, 2000);
+  trackProperty();
 
   store.onChange(rerenderAll);
   scan();

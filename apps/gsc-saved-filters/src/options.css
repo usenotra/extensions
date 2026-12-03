@@ -1,0 +1,278 @@
+body {
+  width: auto;
+  padding: 40px 16px 64px;
+  font-size: 14px;
+}
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  display: grid;
+  gap: 40px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  gap: 16px;
+  align-items: center;
+}
+
+.page-header h1 {
+  font-size: 22px;
+}
+
+.sub,
+.desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.desc {
+  margin: 0 0 12px;
+}
+
+section h2 {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+}
+
+.search {
+  width: 260px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.split form {
+  position: sticky;
+  top: 16px;
+}
+
+.list h2 {
+  margin: 24px 0 6px;
+}
+
+.list h2:first-child {
+  margin-top: 0;
+}
+
+.link:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.list .expr {
+  -webkit-line-clamp: 3;
+  font-size: 12px;
+}
+
+.list .empty {
+  margin-top: 0;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.label {
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.row select {
+  width: auto;
+  min-width: 200px;
+}
+
+.secondary {
+  flex-shrink: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 14px;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.secondary:hover {
+  background: var(--hover);
+}
+
+.choices {
+  border: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.choices legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.choice input {
+  width: auto;
+  margin: 0;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.switch span[aria-hidden] {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--border);
+  transition: background 150ms ease;
+}
+
+.switch span[aria-hidden]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 150ms ease;
+}
+
+.switch input:checked + span[aria-hidden] {
+  background: var(--accent);
+}
+
+.switch input:checked + span[aria-hidden]::after {
+  transform: translateX(16px);
+}
+
+.switch input:focus-visible + span[aria-hidden] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+#status,
+#import-status,
+#settings-status {
+  color: var(--muted);
+  min-height: 1.4em;
+  margin-top: 8px;
+}
+
+#import-status.error {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch span[aria-hidden],
+  .switch span[aria-hidden]::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .split form {
+    position: static;
+  }
+
+  .section-head,
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    width: 100%;
+  }
+}

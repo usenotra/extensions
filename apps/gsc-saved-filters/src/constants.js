@@ -1,8 +1,14 @@
 globalThis.GSC_FILTERS = {
   storagePrefix: "filter:",
   recentKey: "recent",
+  settingsKey: "settings",
+  contextKey: "lastProperty",
   recentLimit: 8,
   maxExpressionLength: 4096,
+  defaultSettings: {
+    clickAction: "apply",
+    showRecent: true,
+  },
   labels: {
     customRegex: "Custom (regex)",
     matchesRegex: "Matches regex",

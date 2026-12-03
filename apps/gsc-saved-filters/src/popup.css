@@ -197,10 +197,100 @@ td.main {
 
 td.tools {
   white-space: nowrap;
+  text-align: right;
 }
 
-td.tools button {
-  margin-left: 8px;
+.links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.apply {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.apply + .links .link {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.apply-button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+
+.apply-button:disabled {
+  color: var(--muted);
+  background: var(--hover);
+  cursor: not-allowed;
+}
+
+.apply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.apply-bar[hidden] {
+  display: none;
+}
+
+.apply-label {
+  color: var(--muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apply-label strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented button {
+  font: inherit;
+  font-size: 12px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 0;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--border);
+}
+
+.segmented button[aria-checked="true"] {
+  background: var(--hover);
+  color: var(--fg);
+  font-weight: 500;
 }
 
 .link.danger {
@@ -210,4 +300,13 @@ td.tools button {
 .empty {
   color: var(--muted);
   margin: 16px 0 0;
+}
+
+.new-filter {
+  margin-bottom: 4px;
+}
+
+form[hidden],
+.new-filter[hidden] {
+  display: none;
 }

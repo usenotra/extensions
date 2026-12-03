@@ -1,20 +1,43 @@
 # Search Console Saved Filters
 
-Save the regex filters you use in Google Search Console and apply them again in one click, in the Performance report, the Generative AI report and any other report with the same filter dialog.
+Save the regex filters you use in Google Search Console and apply them again in one click, in the Performance report and the Generative AI report.
 
-## How it works
+## Apply from the toolbar
+
+Click the extension on any Search Console page. The popup shows the property you're on and a **Search results / Gen AI** switch, and every saved filter gets an **Apply** button. Apply loads that report with the filter already set, keeping the date range and any other filters on the page. Filters saved for any dimension offer **Page** and **Query**.
+
+The Generative AI report only filters by page, so query filters are greyed out there.
+
+Off Search Console, Apply opens a new tab on the last property you visited.
+
+It works because Search Console keeps filters in the address: `page=~regex` matches, `page=_regex` doesn't match, and `query=` works the same way.
+
+## Inside the filter dialog
 
 Open a **Page** or **Query** filter in Search Console. Under the expression field you get a panel with:
 
-- **Saved filters** for that dimension. Click one to switch the dialog to `Custom (regex)`, pick `Matches regex` or `Doesn't match regex`, fill the expression and apply it. Alt+click fills the dialog without applying.
+- **Saved filters** for that dimension. Click one to switch the dialog to `Custom (regex)`, pick `Matches regex` or `Doesn't match regex`, fill the expression and apply it. Alt+click does the opposite of your click setting.
 - **Recent** regex filters you applied by hand, so you can save the good ones later.
 - **Save current expression**, which stores what's in the field with the dialog's dimension and match type.
 
-The toolbar popup lists every saved filter, lets you add, edit, copy and delete them, and imports or exports them as JSON so a team can share one set.
+## Settings page
 
-Saved filters live in `storage.sync`, so they follow your browser profile across devices. Recent filters stay in `storage.local`. Nothing leaves the browser.
+Open it from **Settings** in the popup, or from the browser's extension details. It has:
 
-Search Console matches expressions with [RE2](https://github.com/google/re2/wiki/Syntax), so the popup warns about lookarounds and backreferences, and about expressions over 4,096 characters.
+- every saved filter, with search, add, edit, copy and delete
+- **Import and export**: export writes all filters to a JSON file, import adds a file's filters and skips duplicates or replaces your whole set
+- **Recent** filters, with Save buttons and Clear recent
+- **Behaviour**: whether clicking a saved filter in the dialog applies it or only fills it, and whether to remember recent filters
+
+Import lives on the settings page because the browser closes the toolbar popup as soon as a file picker opens.
+
+## Storage and permissions
+
+Saved filters and settings live in `storage.sync`, so they follow your browser profile across devices. Recent filters and the last property stay in `storage.local`. Nothing leaves the browser.
+
+The extension asks for `storage` and `activeTab`. `activeTab` lets the popup read the address of the tab you clicked it on, to know the property and report.
+
+Search Console matches expressions with [RE2](https://github.com/google/re2/wiki/Syntax), so the editor warns about lookarounds and backreferences, and about expressions over 4,096 characters.
 
 ## Develop
 
@@ -27,4 +50,4 @@ pnpm --filter gsc-saved-filters dev
 
 `pnpm build` also writes store-ready zips to `dist/`.
 
-The dialog is driven by its English labels, which live in `src/constants.js`. Use Search Console in English, or add your language's labels there.
+The dialog panel finds Search Console's controls by their English labels, which live in `src/constants.js`. Use Search Console in English, or add your language's labels there. Applying from the toolbar doesn't depend on the language.
