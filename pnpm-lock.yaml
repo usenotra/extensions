@@ -20,6 +20,8 @@ importers:
 
   apps/gsc-saved-filters: {}
 
+  apps/notra: {}
+
 packages:
 
   '@oxfmt/binding-android-arm-eabi@0.64.0':

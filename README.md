@@ -2,9 +2,10 @@
 
 Browser extensions built by Notra, in a pnpm + Turborepo monorepo.
 
-| Extension                                          | What it does                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------ |
-| [`apps/gsc-saved-filters`](apps/gsc-saved-filters) | Save and reuse custom regex filters in Google Search Console |
+| Extension                                          | What it does                                                         |
+| -------------------------------------------------- | -------------------------------------------------------------------- |
+| [`apps/gsc-saved-filters`](apps/gsc-saved-filters) | Save and reuse custom regex filters in Google Search Console         |
+| [`apps/notra`](apps/notra)                         | See which search and AI crawlers can reach a page and what they read |
 
 ## Setup
 

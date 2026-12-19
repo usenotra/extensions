@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" class="popup">
+  <head>
+    <meta charset="utf-8" />
+    <title>Crawler access</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="topbar">
+      <header>
+        <h1>Crawler access</h1>
+        <div class="actions">
+          <button type="button" class="link" id="copy-report" disabled>Copy report</button>
+          <button type="button" class="link" id="rescan" disabled>Rescan</button>
+        </div>
+      </header>
+
+      <div id="site-bar" class="site-bar" hidden></div>
+
+      <div class="tabs" role="tablist" id="tabs" hidden>
+        <button
+          type="button"
+          role="tab"
+          id="tab-crawlers"
+          aria-controls="panel-crawlers"
+          aria-selected="true"
+        >
+          Crawlers
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-content"
+          aria-controls="panel-content"
+          aria-selected="false"
+        >
+          Content
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-signals"
+          aria-controls="panel-signals"
+          aria-selected="false"
+        >
+          Signals
+        </button>
+      </div>
+    </div>
+
+    <main id="main">
+      <p class="empty" id="loading">Checking this page…</p>
+    </main>
+
+    <footer class="site-footer">
+      © 2026
+      <a href="https://usenotra.com" target="_blank" rel="noopener">Notra, Inc.</a>
+      · Runs fully in your browser
+    </footer>
+    <p class="hint" id="status" role="status"></p>
+    <script src="constants.js"></script>
+    <script src="robots.js"></script>
+    <script src="analyze.js"></script>
+    <script src="collect.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
