@@ -256,6 +256,11 @@ td.main {
   height: 16px;
 }
 
+.site-footer .copyright {
+  display: block;
+  text-align: center;
+}
+
 .site-footer .disclaimer {
   display: block;
   margin-top: 4px;
