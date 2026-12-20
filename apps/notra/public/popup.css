@@ -26,12 +26,16 @@
   --foreground: hsl(0 0% 9%);
   --card: hsl(0 0% 100%);
   --muted: oklch(0.967 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --subtle-foreground: oklch(0.52 0 0);
+  /* Text tokens are tuned for WCAG AAA (7:1) on every surface they sit on, including muted hover rows */
+  --muted-foreground: oklch(0.42 0 0);
+  --subtle-foreground: oklch(0.42 0 0);
   --border: oklch(0.915 0 0);
   --input: oklch(0.915 0 0);
-  --primary: oklch(0.56 0.22 292.7172);
-  --primary-foreground: oklch(0.997 0 0);
+  /* Notra brand primary (#8B5CF6, usenotra.com/brand.md). White on it is 4.23:1, so text on
+     it must be large (see .button.primary); links use a darker shade of the same hue (AAA). */
+  --primary: oklch(0.6056 0.2189 292.7172);
+  --primary-foreground: oklch(1 0 0);
+  --link: oklch(0.45 0.2 292.7172);
   --ring: var(--primary);
 
   --shell: #f2f2f2;
@@ -46,9 +50,9 @@
   --success: oklch(0.55 0.109 155);
   --warning: oklch(0.57 0.113 55);
   --danger: oklch(0.59 0.192 27);
-  --badge-success: oklch(0.46 0.109 155);
-  --badge-warning: oklch(0.46 0.113 55);
-  --badge-danger: oklch(0.46 0.192 27);
+  --badge-success: oklch(0.38 0.109 155);
+  --badge-warning: oklch(0.38 0.113 55);
+  --badge-danger: oklch(0.38 0.192 27);
   --tint: 10%;
 
   --radius: 0.5rem;
@@ -78,12 +82,13 @@
     --foreground: hsl(0 0% 98%);
     --card: oklch(0.195 0.006 270);
     --muted: oklch(0.27 0.006 270);
-    --muted-foreground: oklch(0.77 0.006 270);
-    --subtle-foreground: oklch(0.66 0.006 270);
+    --muted-foreground: oklch(0.82 0.006 270);
+    --subtle-foreground: oklch(0.8 0.006 270);
     --border: oklch(0.31 0.006 270);
     --input: oklch(0.33 0.006 270);
     --primary: oklch(0.6056 0.2189 292.7172);
-    --primary-foreground: oklch(0.985 0 0);
+    --primary-foreground: oklch(1 0 0);
+    --link: oklch(0.84 0.09 292.7172);
 
     --shell: #161616;
     --shell-border: #232323;
@@ -96,9 +101,9 @@
     --success: oklch(0.7 0.125 155);
     --warning: oklch(0.7 0.125 55);
     --danger: oklch(0.7 0.138 27);
-    --badge-success: oklch(0.76 0.125 155);
-    --badge-warning: oklch(0.76 0.125 55);
-    --badge-danger: oklch(0.76 0.138 27);
+    --badge-success: oklch(0.88 0.08 155);
+    --badge-warning: oklch(0.88 0.08 55);
+    --badge-danger: oklch(0.88 0.08 27);
     --tint: 20%;
 
     --toast-shadow:
@@ -157,7 +162,7 @@ code {
 }
 
 a {
-  color: var(--primary);
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -256,17 +261,27 @@ h1 img {
   width: 100%;
 }
 
+/* Large text (bold, 19px) so white on the brand violet meets WCAG AA (3:1 for large text) */
 .button.primary {
+  height: 40px;
   color: var(--primary-foreground);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   background: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--primary) 85%, transparent),
-    var(--primary)
+    var(--primary),
+    color-mix(in oklab, var(--primary) 88%, black)
   );
   border-color: color-mix(in oklab, var(--primary) 60%, transparent);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
     0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.button.primary svg {
+  width: 18px;
+  height: 18px;
 }
 
 .button.primary:hover:not(:disabled) {
@@ -856,7 +871,7 @@ html.licenses .name a {
 }
 
 .site-status .spinner {
-  color: var(--primary);
+  color: var(--link);
 }
 
 @keyframes spin {
