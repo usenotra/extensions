@@ -35,6 +35,7 @@ const build = async ({ zip }) => {
     format: "iife",
     target: ["chrome120", "firefox140"],
     legalComments: "none",
+    loader: { ".svg": "text" },
     write: false,
     outdir: "out",
     logLevel: "warning",

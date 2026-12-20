@@ -226,6 +226,42 @@ td.main {
   padding-right: 4px;
 }
 
+.crawler-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.crawler-text {
+  min-width: 0;
+}
+
+/* Operator logos: brand colours where the logo has them, the text colour otherwise */
+.crawler-logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--row-border);
+  border-radius: 8px;
+  corner-shape: squircle;
+}
+
+.crawler-logo svg {
+  width: 16px;
+  height: 16px;
+}
+
+.site-footer .disclaimer {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+}
+
 .name {
   display: flex;
   align-items: center;
@@ -877,6 +913,13 @@ h2 {
 
 .sk-head {
   margin: 18px 4px 8px;
+}
+
+.sk-logo {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
 }
 
 .skeleton td.tools .sk {

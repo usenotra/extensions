@@ -1,6 +1,8 @@
 import { categories } from "../../constants/crawlers.ts";
 import { icons } from "../../constants/icons.ts";
+import { operatorLogos } from "../../constants/logos.ts";
 import type { PopupActions, PopupState } from "../../types/popup.ts";
+import type { Crawler } from "../../types/crawler.ts";
 import type { Report, Verdict } from "../../types/report.ts";
 import { el, svg } from "../dom.ts";
 import { countReachable, levelOrder, pill, statTile } from "./common.ts";
@@ -9,6 +11,10 @@ const sourceLabel = (source: string) => {
   const url = new URL(source);
   return url.host + url.pathname.replace(/\/$/, "");
 };
+
+/** The operator's logo in a small tile, or a globe for an operator without one. */
+export const crawlerLogo = (crawler: Crawler) =>
+  el("span", { className: "crawler-logo" }, svg(operatorLogos[crawler.operator] ?? icons.globe));
 
 const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: PopupActions) =>
   el(
@@ -41,11 +47,20 @@ const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: 
               { className: "main" },
               el(
                 "div",
-                { className: "name" },
-                el("span", { className: "name-text" }, crawler.name),
-                crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
+                { className: "crawler-id" },
+                crawlerLogo(crawler),
+                el(
+                  "div",
+                  { className: "crawler-text" },
+                  el(
+                    "div",
+                    { className: "name" },
+                    el("span", { className: "name-text" }, crawler.name),
+                    crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
+                  ),
+                  el("div", { className: "sub" }, crawler.operator),
+                ),
               ),
-              el("div", { className: "sub" }, crawler.operator),
             ),
             el("td", { className: "tools" }, pill(verdict.level, verdict.label)),
           ),

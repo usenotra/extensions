@@ -19,8 +19,17 @@ const row = (width: string) =>
     el(
       "td",
       { className: "main" },
-      line(width),
-      el("div", { className: "sk-gap" }, line("28%", 8)),
+      el(
+        "div",
+        { className: "crawler-id" },
+        el("span", { className: "sk sk-logo" }),
+        el(
+          "div",
+          { className: "crawler-text", style: "flex:1" },
+          line(width),
+          el("div", { className: "sk-gap" }, line("28%", 8)),
+        ),
+      ),
     ),
     el("td", { className: "tools" }, line("74px", 22)),
   );
