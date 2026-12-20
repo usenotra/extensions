@@ -31,8 +31,8 @@
   --subtle-foreground: oklch(0.42 0 0);
   --border: oklch(0.915 0 0);
   --input: oklch(0.915 0 0);
-  /* Notra brand primary (#8B5CF6, usenotra.com/brand.md). White on it is 4.23:1, so text on
-     it must be large (see .button.primary); links use a darker shade of the same hue (AAA). */
+  /* Notra brand primary (#8B5CF6, usenotra.com/brand.md). White on it is 4.23:1, so filled
+     buttons darken toward the bottom behind their label (see .button.primary); links use a darker shade of the same hue (AAA). */
   --primary: oklch(0.6056 0.2189 292.7172);
   --primary-foreground: oklch(1 0 0);
   --link: oklch(0.45 0.2 292.7172);
@@ -261,27 +261,21 @@ h1 img {
   width: 100%;
 }
 
-/* Large text (bold, 19px) so white on the brand violet meets WCAG AA (3:1 for large text) */
+/* The fill starts at the brand violet and darkens downward, so the band behind the 14px label
+   stays at 4.88:1 or more against white (WCAG AA) while the button keeps the brand color */
 .button.primary {
-  height: 40px;
+  height: 36px;
   color: var(--primary-foreground);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   background: linear-gradient(
     to bottom,
     var(--primary),
-    color-mix(in oklab, var(--primary) 88%, black)
+    color-mix(in oklab, var(--primary) 82%, black)
   );
   border-color: color-mix(in oklab, var(--primary) 60%, transparent);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
     0 1px 2px rgb(0 0 0 / 0.18);
-}
-
-.button.primary svg {
-  width: 18px;
-  height: 18px;
 }
 
 .button.primary:hover:not(:disabled) {
