@@ -46,14 +46,15 @@
   --table-frame: var(--muted);
   --shadow-table-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
 
-  /* Status: one lightness for tint, text and strokes (L 0.55 light, 0.70 dark) */
-  --success: oklch(0.55 0.109 155);
-  --warning: oklch(0.57 0.113 55);
-  --danger: oklch(0.59 0.192 27);
-  --badge-success: oklch(0.38 0.109 155);
-  --badge-warning: oklch(0.38 0.113 55);
-  --badge-danger: oklch(0.38 0.192 27);
-  --tint: 10%;
+  /* Status: green, yellow and red fills for tints and meters, darker badge text at 7:1 or
+     more on the tinted pill (WCAG AAA) */
+  --success: oklch(0.6 0.16 150);
+  --warning: oklch(0.8 0.165 85);
+  --danger: oklch(0.6 0.22 27);
+  --badge-success: oklch(0.4 0.12 150);
+  --badge-warning: oklch(0.42 0.1 75);
+  --badge-danger: oklch(0.42 0.18 27);
+  --tint: 12%;
 
   --radius: 0.5rem;
   --radius-md: 6px;
@@ -98,12 +99,12 @@
     --table-frame: var(--shell);
     --shadow-table-card: inset 0 1px 0 rgb(255 255 255 / 0.04);
 
-    --success: oklch(0.7 0.125 155);
-    --warning: oklch(0.7 0.125 55);
-    --danger: oklch(0.7 0.138 27);
-    --badge-success: oklch(0.88 0.08 155);
-    --badge-warning: oklch(0.88 0.08 55);
-    --badge-danger: oklch(0.88 0.08 27);
+    --success: oklch(0.72 0.17 150);
+    --warning: oklch(0.84 0.16 88);
+    --danger: oklch(0.66 0.2 25);
+    --badge-success: oklch(0.88 0.14 150);
+    --badge-warning: oklch(0.92 0.13 92);
+    --badge-danger: oklch(0.86 0.1 22);
     --tint: 20%;
 
     --toast-shadow:
@@ -663,7 +664,7 @@ td.tools {
   font-size: 12px;
 }
 
-/* Badges: pill, 10% status tint with the stronger badge text */
+/* Badges: pill, 12% status tint with the stronger badge text */
 
 .pill {
   display: inline-flex;
@@ -673,6 +674,7 @@ td.tools {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
   color: var(--badge-success);
   background: color-mix(in oklab, var(--success) var(--tint), transparent);
@@ -693,12 +695,14 @@ td.tools {
   background: var(--muted);
 }
 
+/* Trimmed to the digits' cap height so the count sits exactly in the middle of the pill */
 .pill.count {
   justify-content: center;
   min-width: 20px;
   padding: 0 6px;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
 }
 
 /* Expanded crawler details, part of the row above */
