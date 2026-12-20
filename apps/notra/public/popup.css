@@ -571,6 +571,9 @@ td.tools {
 
 /* The row's toggle is a plain button that looks like the row; the row shows its focus ring */
 .row-toggle {
+  /* A button keeps its content's min width; without this the name column can't shrink and the
+     table pushes the badges past the popup's edge */
+  contain: inline-size;
   width: 100%;
   padding: 0;
   color: inherit;
@@ -720,6 +723,9 @@ td.tools {
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.5;
+  /* Long documentation URLs and robots.txt lines have no break points; without this they set the
+     table's minimum width and push the badges past the popup's edge */
+  overflow-wrap: anywhere;
 }
 
 .details li + li {
