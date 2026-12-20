@@ -196,11 +196,19 @@ header {
 }
 
 h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+h1 img {
+  flex-shrink: 0;
+  border-radius: 6px;
 }
 
 .actions {
