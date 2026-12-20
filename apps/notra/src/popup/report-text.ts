@@ -1,6 +1,12 @@
 import { categories } from "../constants/crawlers.ts";
-import type { Report } from "../types/report.ts";
+import type { Level } from "../types/crawler.ts";
+import type { Check, Report } from "../types/report.ts";
 import { codeSpan, markdownText, plural } from "../utils/format.ts";
+
+const checkWords: Record<Level, string> = { ok: "pass", warn: "warning", block: "fail" };
+
+const checkLine = <Id extends string>(item: Check<Id>) =>
+  `- ${markdownText(item.label)}: ${item.level ? checkWords[item.level] : (item.status ?? "not tested")}, ${markdownText(item.message)}`;
 
 /**
  * The report as Markdown, for pasting into an issue or a chat. `checkedAt` is when the report was
@@ -34,11 +40,49 @@ export const reportText = (report: Report, checkedAt: number): string => {
     `- H1: ${c.h1.map(markdownText).join(" · ") || "none"}`,
     `- Structured data: ${c.jsonLd.types.map(markdownText).join(", ") || "none"}${invalidJsonLd}`,
     "",
+    "## Page checks",
+    ...report.pageChecks.map(checkLine),
+    "",
+    "## Structured data",
+    ...report.schemaChecks.map(checkLine),
+    "",
+    "## Site checks",
+    ...report.siteChecks.map(checkLine),
+    "",
     "## Signals",
     `- robots.txt: ${report.signals.robots.label}`,
     `- llms.txt: ${report.signals.llms.label}`,
     `- Sitemap: ${report.signals.sitemap.label}`,
     `- Content signals: ${report.signals.robots.contentSignals.map(markdownText).join(" · ") || "none"}`,
+    "",
+    "## Markdown for agents",
+    ...report.markdown.checks.map(checkLine),
+    "",
+    "## llms.txt",
+    ...report.llms.index.checks.map(checkLine),
+    "",
+    "## llms-full.txt",
+    ...report.llms.full.checks.map(checkLine),
+    "",
+    "## WebMCP tools",
+    ...report.agentTools.checks.map(checkLine),
+    ...report.agentTools.tools.map(
+      (tool) =>
+        `- ${codeSpan(tool.name)} (${tool.kind}): ${checkWords[tool.level]}${tool.issues.length ? `, ${tool.issues.map(markdownText).join(" ")}` : ""}`,
+    ),
+    "",
+    "## MCP server",
+    `- AI catalog: ${report.agentTools.mcp.catalog.label}`,
+    `- OAuth metadata: ${report.agentTools.mcp.oauth.label}`,
+    ...report.agentTools.mcp.servers.map(
+      (server) =>
+        `- ${codeSpan(server.name)}: ${server.remotes.map((remote) => codeSpan(remote.url)).join(", ") || "no endpoint"}`,
+    ),
+    "",
+    "## Agent files",
+    ...report.agentTools.files.map(
+      (file) => `- ${file.label}: ${file.found ? `found at ${codeSpan(file.path)}` : "not found"}`,
+    ),
   );
   return lines.join("\n");
 };

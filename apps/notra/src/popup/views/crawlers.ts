@@ -7,6 +7,7 @@ import type { Report, Verdict } from "../../types/report.ts";
 import { crawlerPrompt } from "../crawler-prompt.ts";
 import { el, newTabHint, svg, withCode } from "../dom.ts";
 import { countReachable, frame, levelOrder, pill, statTile } from "./common.ts";
+import { renderPathTester } from "./path-tester.ts";
 
 const sourceLabel = (source: string) => {
   const url = new URL(source);
@@ -159,17 +160,12 @@ const accessCallout = (report: Report) => {
           : "Crawlers can't load this page. ",
       ),
       content.error
-        ? `Fetching it failed: ${content.error}.`
+        ? `The request for the page failed (${content.error}).`
         : `Without cookies the server answers ${content.status}, so crawlers can't read it.`,
     );
   }
   if (robots.kind !== "ok") {
-    return el(
-      "p",
-      { className: `callout ${robots.disallowAll ? "block" : ""}` },
-      el("strong", {}, `robots.txt: ${robots.label}. `),
-      robots.detail,
-    );
+    return el("p", { className: `callout ${robots.disallowAll ? "block" : ""}` }, robots.detail);
   }
   return null;
 };
@@ -187,7 +183,7 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
         "data-focus": "probe",
         disabled: state.testing || !state.data,
         title:
-          "Requests the page as each crawler from your connection. Firewalls that check crawler IPs may answer differently.",
+          "Notra requests the page as each crawler from your connection, so firewalls that check crawler IPs may answer differently.",
         onclick: () => actions.runLiveTest(),
       },
       state.testing
@@ -265,6 +261,13 @@ export const renderCrawlers = (report: Report, state: PopupState, actions: Popup
         state,
         actions,
       ),
+    ),
+    renderPathTester(report),
+    el(
+      "p",
+      { className: "trademark-note" },
+      "Crawler logos are trademarks of their owners. Notra isn't affiliated with or endorsed by them. ",
+      el("a", { href: "licenses.html" }, "Licenses"),
     ),
   ];
 };

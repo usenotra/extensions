@@ -28,3 +28,20 @@ export const codeSpan = (text: string): string => {
 /** Page-supplied text for inline Markdown, so it can't add links, emphasis or new lines. */
 export const markdownText = (text: string): string =>
   text.replace(/\s+/g, " ").replace(/[\\`*_[\]<>|#!]/g, "\\$&");
+
+/** A token count the way models list context windows: 850, 12k, 1.4M. */
+export const formatTokens = (tokens: number): string => {
+  if (tokens < 1000) {
+    return String(tokens);
+  }
+  if (tokens < 1_000_000) {
+    return `${Math.round(tokens / 1000)}k`;
+  }
+  return `${(tokens / 1_000_000).toFixed(1)}M`;
+};
+
+/** "a, b and c" */
+export const joinList = (items: readonly string[]): string =>
+  items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+export const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;

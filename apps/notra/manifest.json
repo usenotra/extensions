@@ -1,9 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Notra - AEO / AI SEO Tool",
+  "name": "Notra AEO Toolbar",
   "version": "0.1.0",
-  "description": "See which search engines and AI crawlers can reach the page you're on, and what blocks them.",
-  "permissions": ["activeTab", "scripting", "declarativeNetRequestWithHostAccess", "storage"],
+  "description": "See which search engines and AI crawlers can reach the page you're on, what blocks them, and what they read without JavaScript.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "contextMenus"
+  ],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": {
     "service_worker": "background.js"

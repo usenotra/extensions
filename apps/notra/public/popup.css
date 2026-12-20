@@ -38,6 +38,13 @@
   --link: oklch(0.45 0.2 292.7172);
   --ring: var(--primary);
 
+  /* The dashboard's sidebar colors */
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.945 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+
+  --sidebar-width: 188px;
+
   --shell: #f2f2f2;
   --shell-border: #e4e4e4;
   --table-card: #ffffff;
@@ -91,6 +98,10 @@
     --primary-foreground: oklch(1 0 0);
     --link: oklch(0.84 0.09 292.7172);
 
+    --sidebar: oklch(0.17 0.006 270);
+    --sidebar-accent: oklch(0.245 0.006 270);
+    --sidebar-border: oklch(0.275 0.006 270);
+
     --shell: #161616;
     --shell-border: #232323;
     --table-card: #1f1f1f;
@@ -127,7 +138,7 @@ html {
 
 body {
   margin: 0;
-  width: 380px;
+  width: 620px;
   padding: 16px;
   font: 400 13px/1.45 var(--font-sans);
   background: var(--background);
@@ -149,6 +160,73 @@ html.popup body {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--foreground) 25%, transparent) transparent;
   padding-top: 0;
+}
+
+/* Layout: a sidebar with the logo and the views, and the page on the right. The body scrolls,
+   so the sidebar sticks to its top. */
+
+body:has(> .sidebar) {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  padding: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100vh;
+  padding: 14px 10px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar h1 {
+  height: 33px;
+  padding: 0 8px;
+}
+
+/* A column as tall as the popup, so the footer sits at the bottom even when the view is short */
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 0 16px;
+}
+
+.content > main {
+  flex: 1;
+}
+
+/* An empty state fills the space between the top bar and the footer, centered in it */
+.content > main:has(.empty-state) {
+  display: flex;
+}
+
+.content > main:has(.empty-state) > [role="tabpanel"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Nothing scrolls under an empty state: drop the scrollbar's reserved space and the footer's
+   margin, so it's centered in the visible column, top bar to footer. */
+html.popup body:has(.empty-state) {
+  scrollbar-gutter: auto;
+}
+
+.content:has(.empty-state) > .site-footer {
+  margin-top: 0;
+}
+
+/* Flex items don't collapse margins, so the top bar's margin already spaces the first heading */
+.content > main > [role="tabpanel"] > :first-child {
+  margin-top: 0;
 }
 
 button {
@@ -203,7 +281,11 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+}
+
+.header-row .site-bar {
+  flex: 1;
+  min-width: 0;
 }
 
 h1 {
@@ -224,7 +306,14 @@ h1 img {
 
 .actions {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
+  margin-left: auto;
+}
+
+.topbar[hidden],
+.actions[hidden] {
+  display: none;
 }
 
 /* Buttons: kit sizes and the Depth style for filled variants */
@@ -329,17 +418,21 @@ a:focus-visible {
 /* Site bar: the page being checked, as a flat card */
 
 .site-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  height: 28px;
+  padding: 0 10px;
   background: var(--card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
+  outline: 2px solid transparent;
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
   font-size: 12px;
 }
 
-.site-bar[hidden] {
+.site-bar[hidden],
+.tabs[hidden] {
   display: none;
 }
 
@@ -514,6 +607,13 @@ td.tools {
   margin-top: 12px;
 }
 
+.probe-note {
+  margin: 6px 2px 0;
+  color: var(--subtle-foreground);
+  font-size: 12px;
+  text-wrap: pretty;
+}
+
 /* Crawler groups */
 
 .group-head {
@@ -585,6 +685,7 @@ td.tools {
   border: 0;
   font: inherit;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -744,16 +845,590 @@ td.tools {
   overflow-wrap: anywhere;
 }
 
-/* Empty message and footer */
+/* Tabs: the views, grouped down the sidebar like the dashboard's sidebar items */
 
-.empty {
-  margin: 16px 0 0;
-  color: var(--muted-foreground);
+.tabs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
+.tab-group {
+  padding: 0 8px 4px;
+  color: var(--subtle-foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tabs button + .tab-group {
+  margin-top: 14px;
+}
+
+/* User Agent changes the browser instead of reporting on the page, so it sits at the bottom */
+.tabs .tab-end {
+  margin-top: auto;
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--muted-foreground);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  outline: 2px solid transparent;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.tabs button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.tabs button:hover {
+  color: var(--foreground);
+  background: var(--sidebar-accent);
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--foreground);
+  background: var(--sidebar-accent);
+  font-weight: 500;
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--badge-danger);
+  background: color-mix(in oklab, var(--danger) var(--tint), transparent);
+}
+
+/* The user agent switch is on: a state, not a problem, so it isn't red */
+.tab-count.on {
+  color: var(--link);
+  background: color-mix(in oklab, var(--primary) var(--tint), transparent);
+}
+
+/* Section headings in Content and Signals */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Hint tooltips, matching the dashboard's: a muted info icon that brightens on hover, and an
+   inverted popup with an arrow that fades and scales in after 200ms. */
+
+.hint {
+  position: relative;
+  display: inline-flex;
+}
+
+.hint-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--subtle-foreground);
+  cursor: help;
+  outline: 2px solid transparent;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.hint-trigger svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hint-trigger:hover,
+.hint-trigger:focus-visible {
+  color: var(--foreground);
+}
+
+.hint-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.hint-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: 240px;
+  padding: 5px 10px 4px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 60%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--foreground), var(--background) 10%),
+    var(--foreground)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(0 0 0 / 0.16),
+    0 6px 16px -4px rgb(0 0 0 / 0.24);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--hint-shift, 0px)), 2px) scale(0.97);
+  transform-origin: bottom center;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+}
+
+/* The arrow, pointing down at the icon */
+.hint-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--hint-shift, 0px));
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  margin-left: -4px;
+  border-radius: 2px;
+  background: var(--foreground);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  transform: rotate(45deg);
+}
+
+/* A bridge over the gap, so moving the pointer up to the tooltip keeps it open */
+.hint-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 8px;
+}
+
+.hint:hover .hint-tooltip,
+.hint:has(.hint-trigger:focus-visible) .hint-tooltip,
+.has-tooltip:hover > .hint-tooltip,
+.has-tooltip:focus-visible > .hint-tooltip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(calc(-50% + var(--hint-shift, 0px)), 0) scale(1);
+  transition-delay: 200ms;
+}
+
+/* The full address of the page, under the site bar */
+.url-tooltip {
+  max-width: 360px;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+
+.site-bar:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--ring),
+    0 0 0 4px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+
+/* Flipped under the icon when the space above, below the sticky header, is too small. */
+.hint-below .hint-tooltip {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform: translate(calc(-50% + var(--hint-shift, 0px)), -2px) scale(0.97);
+  transform-origin: top center;
+}
+
+.hint-below .hint-tooltip::after {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: -4px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: color-mix(in oklab, var(--foreground), var(--background) 10%);
+}
+
+.hint-below .hint-tooltip::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.hint.hint-dismissed .hint-tooltip,
+.has-tooltip.hint-dismissed > .hint-tooltip {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-tooltip,
+  .hint-below .hint-tooltip {
+    transform: translate(calc(-50% + var(--hint-shift, 0px)), 0);
+    transition-property: opacity, visibility;
+  }
+}
+
+/* Fact tables */
+
+.facts td {
+  height: auto;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.facts td.key {
+  width: 1%;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.facts td.value {
+  max-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.facts td.value .sub {
+  margin-top: 2px;
+}
+
+/* Checklist rows: the label over its message, and the status badge at the right edge */
+.status-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-layout > .pill {
+  flex-shrink: 0;
+}
+
+.status-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  font-weight: 500;
+}
+
+.status-text .sub {
+  margin-top: 2px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Lets a tooltip in a row reach past the table */
+table:has(.hint) {
+  overflow: visible;
+}
+
+.facts code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.diff {
+  color: var(--badge-warning);
+  font-weight: 500;
+}
+
+/* Text previews and their actions */
+
+.preview {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+  font: 11px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Path tester input */
+
+.path-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-button);
+  corner-shape: squircle;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+input.path-input {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.path-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.path-input:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 20%, transparent);
+}
+
+select.path-input {
+  padding-right: 28px;
+}
+
+/* User agent switcher */
+
+.ua-preview {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+}
+
+.facts .ua-preview {
+  margin-top: 0;
+}
+
+.ua-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+input.path-input.plain {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.row-actions.inline {
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.path-results > * {
+  margin-top: 8px;
+}
+
+/* Empty message and footer */
+
+/* Empty states: each tab says what it checks, over faded rows of what it fills in */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.empty-art {
+  position: relative;
+  width: 232px;
+  margin-bottom: 20px;
+}
+
+.empty-ghost {
+  overflow: hidden;
+  border: 1px solid var(--table-card-border);
+  border-radius: var(--radius-card);
+  background: var(--table-card);
+  box-shadow: var(--shadow-table-card);
+  mask-image: linear-gradient(to bottom, black 20%, transparent 95%);
+}
+
+.empty-ghost-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--table-row-border);
+}
+
+.empty-ghost-row:last-child {
+  border-bottom: 0;
+}
+
+.empty-ghost-dot,
+.empty-ghost-line,
+.empty-ghost-pill {
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.empty-ghost-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.empty-ghost-line {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.empty-ghost-pill {
+  width: 34px;
+  height: 12px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.empty-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border));
+  border-radius: 16px;
+  corner-shape: squircle;
+  color: var(--primary);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--primary) 16%, var(--background)),
+    color-mix(in oklab, var(--primary) 6%, var(--background))
+  );
+  box-shadow:
+    0 0 0 6px var(--background),
+    0 8px 24px -8px color-mix(in oklab, var(--primary) 45%, transparent);
+  transform: translate(-50%, -30%);
+}
+
+.empty-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.empty-body {
+  max-width: 300px;
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+.empty-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+  margin: 16px 0 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  text-align: left;
+}
+
+.empty-note svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.empty-state.error .empty-note {
+  border-radius: var(--radius-lg);
+  color: var(--badge-danger);
+  background: color-mix(in oklab, var(--danger) var(--tint), transparent);
+}
+
+.empty-detail {
+  overflow-wrap: anywhere;
+}
+
+.empty-state .button {
+  margin-top: 14px;
+}
+
+/* Ends the page: pushed to the bottom when the content is short, and reached by scrolling when
+   it's long, so it never covers the content. */
 .site-footer {
-  margin-top: 20px;
-  padding-top: 12px;
+  margin: 20px -16px 0;
+  padding: 10px 16px 12px;
+  background: var(--background);
   border-top: 1px solid var(--border);
   color: var(--subtle-foreground);
   font-size: 11px;
@@ -761,7 +1436,7 @@ td.tools {
 }
 
 .site-footer .copyright {
-  display: block;
+  display: inline;
   color: var(--muted-foreground);
   font-size: 12px;
 }
@@ -771,21 +1446,37 @@ td.tools {
   font-weight: 500;
 }
 
-.site-footer .disclaimer a {
+.site-footer .licenses-link {
+  margin-left: 10px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.site-footer .licenses-link:hover {
+  color: var(--foreground);
+}
+
+/* The logo trademark notice, at the end of the Crawler Access view */
+.trademark-note {
+  margin: 20px 0 0;
+  color: var(--subtle-foreground);
+  font-size: 11px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.trademark-note a {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   text-underline-offset: 2px;
 }
 
-.site-footer .disclaimer a:hover {
+.trademark-note a:hover {
   color: var(--foreground);
-}
-
-.site-footer .disclaimer {
-  display: block;
-  margin-top: 4px;
-  text-wrap: balance;
 }
 
 /* Licenses page, opened inside the popup from the footer */
@@ -866,10 +1557,16 @@ html.licenses .name a {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  transform: translate(-50%, 0) scale(1);
+  transform: translate(calc(-50% + var(--hint-shift, 0px)), 0) scale(1);
   transition:
     opacity var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
+}
+
+/* With the sidebar, center the toast on the page column. */
+body:has(> .sidebar) #status {
+  left: calc(var(--sidebar-width) + (100% - var(--sidebar-width)) / 2);
+  max-width: calc(100% - var(--sidebar-width) - 32px);
 }
 
 #status:empty {
@@ -925,6 +1622,22 @@ html.licenses .name a {
 
 .sk-head {
   margin: 20px 0 10px;
+}
+
+/* The first block of a tab sits flush with the top, like the real content */
+.skeleton > .sk-head:first-child {
+  margin-top: 0;
+}
+
+.sk-pill {
+  width: 52px;
+  height: 18px;
+  border-radius: 999px;
+}
+
+.sk-lines {
+  display: grid;
+  gap: 10px;
 }
 
 .sk-logo {

@@ -1,4 +1,4 @@
-# Notra - AEO / AI SEO Tool
+# Notra AEO Toolbar
 
 Click the extension on any page to see which search engines and AI crawlers can reach it, and what they read when they get there. Everything runs in your browser: the extension talks only to the site you're on.
 
@@ -6,13 +6,13 @@ Click the extension on any page to see which search engines and AI crawlers can 
 
 The popup checks 28 crawlers and 2 robots.txt tokens in five collapsible groups:
 
-| Group                 | Crawlers                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Search engines        | Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot                                                                                  |
-| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot                                                         |
-| AI assistants         | ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User                                           |
-| Search and crawl APIs | ExaSearchBot (Exa), ShapBot and Shap-User (Parallel), FirecrawlAgent (Firecrawl), Tavily                                              |
-| AI training           | GPTBot, ClaudeBot, CCBot, Meta-ExternalAgent, Amazonbot, Bytespider, cohere-ai, plus the Google-Extended and Applebot-Extended tokens |
+| Group                 | Crawlers                                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search engines        | Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot                                                                                                                                                      |
+| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot                                                                                                                             |
+| AI assistants         | ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User                                                                                                               |
+| Search and crawl APIs | ExaSearchBot (Exa), ShapBot and Shap-User (Parallel), FirecrawlAgent (Firecrawl), Tavily, LinkupBot and Linkup-User (Linkup), YouBot (You.com), HenkBot (Valyu), KeenableBot and Keenable-User (Keenable) |
+| AI training           | GPTBot, ClaudeBot, CCBot, Meta-ExternalAgent, Amazonbot, Bytespider, cohere-ai, plus the Google-Extended and Applebot-Extended tokens                                                                     |
 
 For each one it reports, for the current URL:
 
@@ -20,22 +20,71 @@ For each one it reports, for the current URL:
 - **noindex**: from `<meta name="robots">`, crawler-specific meta tags (`googlebot`, `bingbot`, …) and `X-Robots-Tag` headers, including `googlebot: noindex` scoping. A noindex that only JavaScript adds is flagged for the crawlers that render.
 - **Snippets**: `nosnippet` or `max-snippet:0` flags search, AI search and search API crawlers as **Crawlable, nosnippet**, since no text may be quoted and Google keeps the page out of AI Overviews. A positive `max-snippet:N` shows as **Snippet capped at N chars**.
 - **noai / noimageai**: these meta robots or `X-Robots-Tag` values flag AI training crawlers as **Crawlable, marked noai** (or **noimageai**). They aren't part of a standard, so it's up to each operator whether to honor them.
-- **Live test** (optional): **Test live as crawlers** requests the page once per crawler with its user agent and no cookies, to catch 403s, challenge pages and firewalls that block by user agent. The requests come from your own connection, so a firewall that verifies crawler IP addresses can answer differently than it would to the real crawler.
+- **Live test** (optional): **Test live as crawlers** requests the page once per crawler with its user agent and no cookies, to catch 403s, challenge pages and firewalls that block by user agent. On an HTTPS page it also requests the page's `http://` address to check that it redirects to HTTPS. The requests come from your own connection, so a firewall that verifies crawler IP addresses can answer differently than it would to the real crawler.
+
+**Test another path** at the bottom checks any URL on the same site against the robots.txt already loaded, with no extra requests, and lists which crawlers it blocks and the line that does it.
+
+## Content
+
+Most AI crawlers don't run JavaScript. The Content tab fetches the page's raw HTML without cookies and compares it to the rendered page:
+
+- words in the HTML vs after JavaScript, and the share of the visible vocabulary that's already in the HTML
+- title, description, canonical, H1s, headings, links, images without alt and language, with differences after JavaScript highlighted
+- **Page checks:** one H1 and no skipped heading levels with `<main>` and `<nav>` landmarks, link text that says where it goes (not "Learn more"), navigation links that are in the HTML and not only added by JavaScript, links, buttons and fields with names or labels, and a published date on article pages
+- **Structured data:** whether the JSON-LD parses, a content type such as Article or Product, a brand entity (an Organization with an `@id` other nodes reference and `sameAs` links), complete Organization details, and `og:title`, `og:description`, `og:image` and `og:type`
+- the text a non-rendering crawler reads, with a copy button
+
+The page, structured data, site and agent file checks are ported from Notra's Agent Ready scanner, limited to what works on a single page.
+
+## Signals
+
+**Site checks:** robots.txt parses with no lines crawlers skip (`Host`, `Clean-param` and similar extensions are fine), AI usage preferences (`Content-Signal`, or IETF `Content-Usage` in robots.txt or a response header), the page answers 200 over HTTPS (and, after a live test, that `http://` redirects to HTTPS), a made-up URL answers 404 or 410 rather than a soft 404 (with a Markdown error body for `Accept: text/markdown` noted), and the page itself isn't an error page that answers 200.
+
+Site files and page directives: robots.txt status and size, `Content-Signal` and `Content-Usage` lines, `schemamap`, `llms.txt`, `llms-full.txt`, `sitemap.xml` and the sitemaps robots.txt lists, TDM reservation (`tdm-reservation` header or meta, `/.well-known/tdmrep.json`), crawl-delay, `X-Robots-Tag`, meta robots and `data-nosnippet`.
+
+## Markdown
+
+**Markdown for agents** runs [Agentside](https://github.com/usenotra/agentside)'s checks on the page:
+
+- **Markdown version.** It requests the page's markdown twin: the page's own `<link rel="alternate" type="text/markdown">` if it points to the same site, otherwise `/page.md` (`/index.md` for `/`).
+- **`Accept: text/markdown`.** It requests the page with that header to see whether it returns markdown.
+- **AI crawlers.** After a live test, it reports which AI crawlers got markdown.
+- **When markdown is served:** it also checks the alternate link, the twin's canonical link, `Vary: Accept, User-Agent` and whether the headings match.
+
+Next.js App Router pages get no failure for a missing `Vary: Accept`. Since 15.5, Next.js replaces the `Vary` header set in `next.config`, a proxy or middleware ([vercel/next.js#85999](https://github.com/vercel/next.js/issues/85999)), so the row shows "Info" with a tooltip instead. It's recognised by `next-router-state-tree` in the `Vary` header itself.
+
+A site that serves no markdown only gets warnings.
+
+## llms.txt
+
+Checks `/llms.txt` against [llmstxt.org](https://llmstxt.org): that it's served as text, starts with a `# title`, has a `> summary`, links its pages as `[title](url)` items (ideally to `.md` versions), stays a short index, and lists the page you're on. It shows the file's sections, and checks that `/llms-full.txt` exists, is text and has a title, with its size and a rough token count.
+
+## Agent Tools
+
+- **WebMCP tools.** Forms the page marks with `toolname` and `tooldescription` (WebMCP's declarative API), with each input's type, whether it's required and its `toolparamdescription` or label. In Chrome with WebMCP turned on (the origin trial, or "WebMCP for testing" in `chrome://flags`), it also lists tools registered from scripts through `document.modelContext.getTools()`, with their JSON Schema input. Each tool is checked for a valid, unique name (1 to 128 letters, digits, `_`, `-` or `.`), a description, described parameters, and `toolautosubmit` on forms that do more than read. The extension never runs a tool.
+- **MCP server.** Whether the site advertises its own MCP server: Server Cards in `/.well-known/ai-catalog.json` ([SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)), a card at `/mcp/server-card`, the older `/.well-known/mcp.json`, the OAuth metadata MCP servers publish at `/.well-known/oauth-protected-resource`, and links in llms.txt that look like MCP endpoints. It lists each server's name, version and endpoints. It doesn't connect to the server.
+- **Agent files.** Which discovery files the site serves: the API catalog (`/.well-known/api-catalog`), an A2A agent card (`/.well-known/agent-card.json`), an agent skills index, `auth.md`, an agent resource manifest (`/.well-known/ard.json`) and a commerce profile (`/.well-known/ucp`). Most sites only need the ones that match what they offer, so missing files aren't failures.
+
+## User Agent
+
+Switches the current tab to a crawler's user agent (from the crawler list) or one you saved, and reloads it, so you can browse the site the way that crawler asks for it. Client hints are removed too. It lasts until you switch back, close the tab or quit the browser, and the toolbar icon shows **UA** while it's on. A live test in that tab still sends each crawler's own user agent. Saved user agents sync across your browsers through `storage.sync`, one key per item, like the saved filters of the Search Console extension.
 
 **Copy report** copies the whole check as Markdown.
 
 ## Permissions
 
 - `activeTab` and `scripting`: when you click the extension, it runs a script in that tab that reads the page and fetches robots.txt, the raw HTML and the site files from the same origin.
-- `declarativeNetRequestWithHostAccess`: only for the live test. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so there's no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission).
+- `declarativeNetRequestWithHostAccess`: for the live test and the user agent switch. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so the rules need no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission). Switching the user agent asks for access to the site the same way, since the rule has to apply after the reload, and adds one session rule scoped to that tab.
+- Optional host access to the site's `http://` origin: the live test's HTTPS redirect check. `activeTab` covers only the tab's own `https://` origin, and an HTTPS page can't request `http://` itself, so the popup makes that request and the first live test on a site asks for access to both origins in one prompt (the browser remembers it). Declining only skips the redirect check.
+- `storage`: saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
 
-No data leaves the browser except those requests to the site you're checking. The popup shows the tab's favicon only when the site serves it from its own origin.
+No data leaves the browser except those requests to the site you're checking, and the Server Cards its AI catalog links to. The popup shows the tab's favicon only when the site serves it from its own origin.
 
-Results are cached per URL in session storage (the last 25 pages, cleared when the browser closes), so reopening the popup shows the last result straight away while a fresh check runs.
+Results are cached per URL in session storage (the last 25 pages, cleared when the browser closes), so reopening the popup shows the last result straight away while a fresh check runs. The popup also reopens on the tab you were last on, until the browser closes.
 
 ## Develop
 
-The extension is TypeScript, bundled with esbuild into three scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, and `background.js`, which opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
+The extension is TypeScript, bundled with esbuild into three scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, and `background.js`, which adds the link context menu and opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
 
 ```sh
 pnpm --filter notra dev        # rebuild on change
@@ -46,6 +95,6 @@ pnpm --filter notra typecheck
 - **Chrome:** `chrome://extensions` → Developer mode → Load unpacked → `dist/chrome`
 - **Firefox:** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → `dist/firefox/manifest.json`
 
-Operator logos are bundled SVGs in `src/assets/logos`, from [SVGL](https://svgl.app), [Simple Icons](https://simpleicons.org) (Amazon) and the operators' own sites (ByteDance, Common Crawl, Exa, Mistral, OpenAI, Parallel, Perplexity, Tavily, Yandex). They're trademarks of their owners, and the popup footer says Notra isn't affiliated with them. UI icons are [Hugeicons](https://hugeicons.com) (the free, MIT-licensed set). License information for everything bundled, the license text or the owner's terms for each logo, is on the licenses page (`public/licenses.html`), linked from the popup footer.
+Operator logos are bundled SVGs in `src/assets/logos`, from [SVGL](https://svgl.app), [Simple Icons](https://simpleicons.org) (Amazon) and the operators' own sites (ByteDance, Common Crawl, Exa, Keenable, Linkup, Mistral, OpenAI, Parallel, Perplexity, Tavily, Valyu, Yandex, You.com). They're trademarks of their owners, and a note at the end of the Crawler Access tab says Notra isn't affiliated with them. UI icons are [Hugeicons](https://hugeicons.com) (the free, MIT-licensed set). License information for everything bundled, the license text or the owner's terms for each logo, is on the licenses page (`public/licenses.html`), linked from that note and the popup footer.
 
 Crawler names, tokens, user agents and a link to each operator's own documentation live in `src/constants/crawlers.ts`, and each crawler's details in the popup link to that page. Two entries are less certain: ByteDance publishes no documentation for Bytespider, and Cohere's page lists no active bot, so those two entries say so. Where an operator documents a user agent, the live test sends that exact string.

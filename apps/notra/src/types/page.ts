@@ -1,4 +1,6 @@
+import type { AgentFileFetch } from "./checks.ts";
 import type { MetaTag } from "./directives.ts";
+import type { FormTool, ModelContextScan } from "./webmcp.ts";
 
 /** One fetch made from the inspected page. */
 export type FetchResult =
@@ -32,6 +34,8 @@ export interface RenderedPage {
   readonly links: number;
   readonly images: number;
   readonly jsonLd: number;
+  /** Same-origin paths in the rendered page's navigation. */
+  readonly navLinks: string[];
 }
 
 export interface PageData {
@@ -44,6 +48,26 @@ export interface PageData {
   readonly llmsFull: FetchResult;
   readonly tdmrep: FetchResult;
   readonly sitemap: FetchResult;
+  /** The page's markdown twin: its own alternate link, or the conventional `.md` path. */
+  readonly markdownUrl: string;
+  readonly markdown: FetchResult;
+  /** The page requested with `Accept: text/markdown`. */
+  readonly markdownAccept: FetchResult;
+  /** WebMCP's declarative tools: the page's `<form toolname>` elements. */
+  readonly formTools: FormTool[];
+  /** WebMCP tools the browser lists for the page. */
+  readonly modelContext: ModelContextScan;
+  readonly aiCatalog: FetchResult;
+  readonly mcpCard: FetchResult;
+  readonly mcpLegacy: FetchResult;
+  readonly oauthResource: FetchResult;
+  /** A made-up path, to see whether missing pages answer 404. */
+  readonly notFound: FetchResult;
+  /** The same path requested with `Accept: text/markdown`. */
+  readonly notFoundMarkdown: FetchResult;
+  readonly agentFiles: AgentFileFetch[];
+  /** Server Cards the AI catalog links to, fetched by the popup. */
+  readonly catalogCards: FetchResult[];
 }
 
 export interface CollectOptions {
@@ -70,6 +94,7 @@ export type ProbeResult =
       readonly head: string;
       readonly mitigated: string;
       readonly xRobotsTag: string;
+      readonly contentType: string;
       readonly ms: number;
     }
   | { readonly id: string; readonly ok: false; readonly error: string };
@@ -80,8 +105,16 @@ export interface ProbeOptions {
   readonly probeParam: string;
 }
 
+/** The page's http:// address, requested by the live test to see whether it redirects to HTTPS. */
+export type HttpRedirect =
+  | { readonly kind: "fetched"; readonly from: string; readonly result: FetchResult }
+  /** The browser didn't grant access to the http:// site, so it wasn't requested. */
+  | { readonly kind: "denied" };
+
 export interface LiveTest {
   readonly results: ProbeResult[];
+  /** Null when the page isn't served over HTTPS, so there's nothing to redirect to. */
+  readonly httpRedirect: HttpRedirect | null;
   readonly at: number;
 }
 

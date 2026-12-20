@@ -1,5 +1,6 @@
 // robots.txt parsing and matching per RFC 9309, with Google's precedence rules:
 // the most specific (longest) matching rule wins, and Allow wins a tie.
+import { robotsExtensions } from "../constants/checks.ts";
 import type {
   GroupOptions,
   ParsedRobots,
@@ -25,6 +26,7 @@ export const parseRobots = (text: string): ParsedRobots => {
   const sitemaps: string[] = [];
   const schemaMaps: string[] = [];
   const unknown: ParsedRobots["unknown"] = [];
+  const extensions: ParsedRobots["extensions"] = [];
   let current: RobotsGroup | null = null;
   let lastWasAgent = false;
 
@@ -44,7 +46,14 @@ export const parseRobots = (text: string): ParsedRobots => {
 
     if (key === "user-agent" || key === "useragent") {
       if (!current || !lastWasAgent) {
-        current = { agents: [], rules: [], crawlDelay: null, contentSignals: [], line: index + 1 };
+        current = {
+          agents: [],
+          rules: [],
+          crawlDelay: null,
+          contentSignals: [],
+          contentUsage: [],
+          line: index + 1,
+        };
         groups.push(current);
       }
       const token = agentToken(value);
@@ -60,6 +69,10 @@ export const parseRobots = (text: string): ParsedRobots => {
       if (value) {
         (key === "sitemap" ? sitemaps : schemaMaps).push(value);
       }
+      return;
+    }
+    if (robotsExtensions.has(key)) {
+      extensions.push({ line: index + 1, text: raw.trim() });
       return;
     }
     if (!current) {
@@ -81,12 +94,14 @@ export const parseRobots = (text: string): ParsedRobots => {
       current.crawlDelay = value;
     } else if (key === "content-signal") {
       current.contentSignals.push(value);
+    } else if (key === "content-usage") {
+      current.contentUsage.push(value);
     } else {
       unknown.push({ line: index + 1, text: raw.trim() });
     }
   });
 
-  return { groups, sitemaps, schemaMaps, unknown };
+  return { groups, sitemaps, schemaMaps, unknown, extensions };
 };
 
 export const patternMatches = (pattern: string, path: string): boolean => {

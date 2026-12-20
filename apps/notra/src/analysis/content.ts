@@ -56,7 +56,6 @@ export const contentReport = (data: PageData, doc: Document): ContentReport => {
     images: images.length,
     imagesMissingAlt: images.filter((img) => !img.hasAttribute("alt")).length,
     jsonLd: jsonLdTypes(doc),
-    openGraph: Boolean(doc.querySelector('meta[property^="og:"]')),
     dataNosnippet: doc.querySelectorAll("[data-nosnippet]").length,
   };
 };

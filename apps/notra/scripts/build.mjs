@@ -34,7 +34,7 @@ const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
 
 // popup.js runs in the popup; page.js is injected into the inspected tab on demand;
-// background.js opens the getting-started page after install.
+// background.js opens the getting-started page after install and adds the link context menu.
 const entryPoints = {
   popup: join(root, "src/popup/main.ts"),
   page: join(root, "src/page/main.ts"),

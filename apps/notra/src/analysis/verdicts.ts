@@ -4,7 +4,7 @@ import type { PageData, ProbeResult } from "../types/page.ts";
 import type { Verdict } from "../types/report.ts";
 import type { ParsedRobots, RobotsCheck, RobotsState } from "../types/robots.ts";
 import { directivesFor, hasNoindex, parseXRobotsTag, snippetLimit } from "../utils/directives.ts";
-import { codeSpan, formatBytes } from "../utils/format.ts";
+import { codeSpan, formatBytes, joinList } from "../utils/format.ts";
 import { isChallenge } from "../utils/probe.ts";
 import { checkRobots } from "../utils/robots.ts";
 
@@ -113,7 +113,7 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   if (robotsResult.rule) {
     const { rule } = robotsResult;
     reasons.push(
-      `robots.txt line ${rule.line}: ${codeSpan(`${rule.allow ? "Allow" : "Disallow"}: ${rule.path}`)} in the ${codeSpan(`User-agent: ${robotsResult.agent}`)} group.`,
+      `robots.txt line ${rule.line} has ${codeSpan(`${rule.allow ? "Allow" : "Disallow"}: ${rule.path}`)} in the ${codeSpan(`User-agent: ${robotsResult.agent}`)} group.`,
     );
   } else if (robots) {
     reasons.push(
@@ -125,33 +125,35 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     reasons.push(robotsInfo.detail);
   }
   if (directives.length) {
-    reasons.push(`Directives: ${[...new Set(directives)].join(", ")}`);
+    reasons.push(
+      `This crawler gets the ${joinList([...new Set(directives)])} ${new Set(directives).size === 1 ? "directive" : "directives"}.`,
+    );
   }
   if (jsNoindex) {
     reasons.push("JavaScript adds a noindex meta tag after the page loads.");
   }
   if (showsSnippets && snippet.none) {
     reasons.push(
-      "nosnippet or max-snippet:0: the page can rank, but no text from it may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode.",
+      "The nosnippet or max-snippet:0 directive lets the page rank, but no text from it may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode.",
     );
   } else if (showsSnippets && snippet.max !== null) {
     reasons.push(
-      `max-snippet:${snippet.max}: results and AI answers may quote at most ${snippet.max} characters of this page.`,
+      `The max-snippet:${snippet.max} directive lets results and AI answers quote at most ${snippet.max} characters of this page.`,
     );
   }
   if (aiOptOut) {
     reasons.push(
       noai && noimageai
-        ? "`noai` and `noimageai`: ask AI companies not to train on this page's content or images. They aren't part of any standard, so each crawler's operator decides whether to honor them."
-        : `\`${noai ? "noai" : "noimageai"}\`: asks AI companies not to train on this page's ${noai ? "content" : "images"}. It isn't part of any standard, so each crawler's operator decides whether to honor it.`,
+        ? "`noai` and `noimageai` ask AI companies not to train on this page's content or images, but they aren't part of any standard, so each crawler's operator decides whether to honor them."
+        : `\`${noai ? "noai" : "noimageai"}\` asks AI companies not to train on this page's ${noai ? "content" : "images"}, but it isn't part of any standard, so each crawler's operator decides whether to honor it.`,
     );
   }
   if (probe?.ok) {
     reasons.push(
-      `Live request: ${probe.status}, ${formatBytes(probe.bytes)}, ${probe.ms} ms${probe.redirected ? `, redirected to ${probe.url}` : ""}`,
+      `The live request got a ${probe.status} answer with ${formatBytes(probe.bytes)} in ${probe.ms} ms${probe.redirected ? ` after a redirect to ${probe.url}` : ""}.`,
     );
   } else if (probe) {
-    reasons.push(`Live request failed: ${probe.error}`);
+    reasons.push(`The live request failed (${probe.error}).`);
   }
   if (lessContent && probe?.ok && baseline?.ok) {
     const share = Math.round((probe.textLength / baseline.textLength) * 100);
@@ -159,7 +161,9 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
       `With this crawler's user agent the page had ${probe.textLength.toLocaleString("en-US")} characters of text, ${share}% of the ${baseline.textLength.toLocaleString("en-US")} a normal browser request got. The server or its CDN sends this crawler a smaller page, often a bot-protection, consent or "unsupported browser" page.`,
     );
     if (probe.title && probe.title !== baseline.title) {
-      reasons.push(`Page title it got: "${probe.title}" (normal: "${baseline.title}").`);
+      reasons.push(
+        `This crawler got a page titled "${probe.title}", while a normal browser request got "${baseline.title}".`,
+      );
     }
   }
   if (crawler.note) {

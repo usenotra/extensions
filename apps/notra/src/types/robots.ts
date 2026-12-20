@@ -10,6 +10,8 @@ export interface RobotsGroup {
   readonly rules: RobotsRule[];
   crawlDelay: string | null;
   readonly contentSignals: string[];
+  /** IETF AI preferences (Content-Usage lines). */
+  readonly contentUsage: string[];
   readonly line: number;
 }
 
@@ -23,6 +25,8 @@ export interface ParsedRobots {
   readonly sitemaps: string[];
   readonly schemaMaps: string[];
   readonly unknown: RobotsLine[];
+  /** Directives outside RFC 9309 that some crawlers read (Host, Clean-param, …). */
+  readonly extensions: RobotsLine[];
 }
 
 export interface GroupOptions {

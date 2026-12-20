@@ -34,6 +34,7 @@ const probe = (overrides: Partial<Probe>): Probe => ({
   head: "<html><head><title>Page</title>",
   mitigated: "",
   xRobotsTag: "",
+  contentType: "text/html",
   ms: 10,
   ...overrides,
 });
