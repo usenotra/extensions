@@ -40,7 +40,10 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     !noindex &&
     Boolean(crawler.rendersJs) &&
     hasNoindex(directivesFor(input.renderedMetaScopes, crawler.tokens));
+  // noai and noimageai ask AI companies not to train on the page's text or its images.
   const noai = directives.includes("noai");
+  const noimageai = directives.includes("noimageai");
+  const aiOptOut = (noai || noimageai) && crawler.category === "ai-training";
   const snippet = snippetLimit(directives);
   const showsSnippets = snippetCategories.has(crawler.category);
   const probe = probes.get(crawler.id) ?? null;
@@ -80,9 +83,9 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     } else if (snippet.max !== null && showsSnippets) {
       level = "warn";
       label = `Snippet capped at ${snippet.max} chars`;
-    } else if (noai && crawler.category === "ai-training") {
+    } else if (aiOptOut) {
       level = "warn";
-      label = "Crawlable, marked noai";
+      label = noai ? "Crawlable, marked noai" : "Crawlable, marked noimageai";
     } else if (
       probe?.ok &&
       baseline?.ok &&
@@ -122,6 +125,13 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   } else if (showsSnippets && snippet.max !== null) {
     reasons.push(
       `max-snippet:${snippet.max}: results and AI answers may quote at most ${snippet.max} characters of this page.`,
+    );
+  }
+  if (aiOptOut) {
+    reasons.push(
+      noai && noimageai
+        ? "`noai` and `noimageai`: ask AI companies not to train on this page's content or images. They aren't part of any standard, so each crawler's operator decides whether to honor them."
+        : `\`${noai ? "noai" : "noimageai"}\`: asks AI companies not to train on this page's ${noai ? "content" : "images"}. It isn't part of any standard, so each crawler's operator decides whether to honor it.`,
     );
   }
   if (probe?.ok) {

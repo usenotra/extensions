@@ -28,6 +28,8 @@ export class Browser extends Context.Service<
     requestHostAccess(origin: string): Effect.Effect<void, PermissionDenied>;
     replaceSessionRules(rules: DnrRule[]): Effect.Effect<void, RulesError>;
     removeSessionRules(ids: number[]): Effect.Effect<void, RulesError>;
+    /** Session rule IDs that matched requests in the tab since `since`, or null if unknown. */
+    matchedSessionRules(tabId: number, since: number): Effect.Effect<Set<number> | null>;
     readStorage(key: string): Effect.Effect<unknown, StorageError>;
     writeStorage(key: string, value: unknown): Effect.Effect<void, StorageError>;
   }
@@ -84,6 +86,23 @@ export class Browser extends Context.Service<
           try: () => api.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids }),
           catch: (cause) => new RulesError({ cause }),
         }),
+
+      // Allowed by activeTab for the tab the extension was opened on. Returns null where the API is
+      // missing or refuses, so callers can't tell either way.
+      matchedSessionRules: (tabId, since) =>
+        Effect.tryPromise(() =>
+          api.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
+        ).pipe(
+          Effect.map(
+            ({ rulesMatchedInfo }) =>
+              new Set(
+                rulesMatchedInfo
+                  .filter((info) => info.rule.rulesetId === "_session")
+                  .map((info) => info.rule.ruleId),
+              ),
+          ),
+          Effect.orElseSucceed(() => null),
+        ),
 
       // Session storage lives in memory and clears when the browser closes.
       readStorage: (key) =>

@@ -19,6 +19,7 @@ For each one it reports, for the current URL:
 - **robots.txt**: parsed per RFC 9309 with Google's precedence (the longest matching rule wins, Allow wins a tie, `*` and `$` work). A missing robots.txt allows everything; one that errors with 5xx or 429 blocks everything, the way crawlers treat it. Click a crawler to see the line that decided it.
 - **noindex**: from `<meta name="robots">`, crawler-specific meta tags (`googlebot`, `bingbot`, …) and `X-Robots-Tag` headers, including `googlebot: noindex` scoping. A noindex that only JavaScript adds is flagged for the crawlers that render.
 - **Snippets**: `nosnippet` or `max-snippet:0` flags search and AI search crawlers as **Crawlable, nosnippet**, since no text may be quoted and Google keeps the page out of AI Overviews. A positive `max-snippet:N` shows as **Snippet capped at N chars**.
+- **noai / noimageai**: these meta robots or `X-Robots-Tag` values flag AI training crawlers as **Crawlable, marked noai** (or **noimageai**). They aren't part of a standard, so it's up to each operator whether to honor them.
 - **Live test** (optional): **Test live as crawlers** requests the page once per crawler with its user agent and no cookies, to catch 403s, challenge pages and firewalls that block by user agent. The requests come from your own connection, so a firewall that verifies crawler IP addresses can answer differently than it would to the real crawler.
 
 **Copy report** copies the whole check as Markdown.
@@ -26,7 +27,7 @@ For each one it reports, for the current URL:
 ## Permissions
 
 - `activeTab` and `scripting`: when you click the extension, it runs a script in that tab that reads the page and fetches robots.txt, the raw HTML and the site files from the same origin.
-- `declarativeNetRequest` and an optional host permission: only for the live test. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. The first live test on a site asks for access to that site only.
+- `declarativeNetRequestWithHostAccess`: only for the live test. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so there's no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission).
 
 No data leaves the browser except those requests to the site you're checking.
 

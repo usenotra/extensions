@@ -11,6 +11,7 @@ import {
   scanTimeout,
 } from "../constants/limits.ts";
 import type { LiveTest, PageData } from "../types/page.ts";
+import { HeadersNotApplied } from "./errors.ts";
 import { Browser } from "./services/browser.ts";
 
 /** Runs the page script in the tab and returns what a crawler would see there. */
@@ -29,13 +30,21 @@ const probeUrl = (url: string, id: string) => {
  * Requests the page once per crawler with its User-Agent. Pages can't set that header, so
  * each request gets a session rule matched by its probe parameter and scoped to the tab. The
  * rules are a resource: they're removed when the test ends, fails or times out.
+ *
+ * Rewriting headers needs host access to the site. Clicking the extension grants it for this
+ * tab through activeTab, so there's normally no prompt. Afterwards the matched rules are
+ * checked: if the browser didn't apply them, the test fails with HeadersNotApplied instead of
+ * passing off normal browser requests as crawler ones, and the next run asks for access to
+ * this site (`askAccess`).
  */
 export const runLiveTest = Effect.fn("runLiveTest")(
-  function* (tabId: number, data: PageData, onStart: () => void) {
+  function* (tabId: number, data: PageData, onStart: () => void, askAccess: boolean) {
     const browser = yield* Browser;
-    // Rewriting the User-Agent header needs host access to the site; ask for this site only.
-    yield* browser.requestHostAccess(data.origin);
+    if (askAccess) {
+      yield* browser.requestHostAccess(data.origin);
+    }
     yield* Effect.sync(onStart);
+    const startedAt = Date.now();
 
     const probing = crawlers.filter((crawler) => crawler.ua);
     const rules = probing.map((crawler, index) => ({
@@ -70,6 +79,18 @@ export const runLiveTest = Effect.fn("runLiveTest")(
         ...probing.map((crawler) => ({ id: crawler.id, url: probeUrl(data.url, crawler.id) })),
       ],
     });
+
+    const matched = yield* browser.matchedSessionRules(tabId, startedAt);
+    const answered = probing.filter((crawler) =>
+      results.some((result) => result.id === crawler.id && result.ok),
+    );
+    if (
+      matched &&
+      answered.length &&
+      !answered.some((crawler) => matched.has(probeRuleBase + probing.indexOf(crawler)))
+    ) {
+      return yield* new HeadersNotApplied({ origin: data.origin });
+    }
     return { results, at: Date.now() } satisfies LiveTest;
   },
   Effect.timeout(liveTestTimeout),

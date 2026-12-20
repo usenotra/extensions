@@ -10,6 +10,8 @@ export interface PopupState {
   expanded: Set<string>;
   collapsed: Set<CategoryId>;
   testing: boolean;
+  /** Set when a live test's headers weren't applied: the next run asks for site access. */
+  askAccess: boolean;
 }
 
 /** What views can do; implemented in popup/main.ts. */

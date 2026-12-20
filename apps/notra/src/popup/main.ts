@@ -37,6 +37,7 @@ const state: PopupState = {
   expanded: new Set(),
   collapsed: loadCollapsed(),
   testing: false,
+  askAccess: false,
 };
 
 const errorMessage = (error: unknown): string => {
@@ -169,23 +170,34 @@ const actions: PopupActions = {
     runtime.runFork(
       Effect.gen(function* () {
         const outcome = yield* Effect.result(
-          runLiveTest(tab.id!, data, () => {
-            state.testing = true;
-            render();
-            flash("Testing live as each crawler…");
-          }),
+          runLiveTest(
+            tab.id!,
+            data,
+            () => {
+              state.testing = true;
+              render();
+              flash("Testing live as each crawler…");
+            },
+            state.askAccess,
+          ),
         );
         state.testing = false;
         if (outcome._tag === "Failure") {
           const error = outcome.failure;
+          if (error._tag === "HeadersNotApplied") {
+            state.askAccess = true;
+          }
           flash(
             error._tag === "PermissionDenied"
               ? "Live tests need access to this site."
-              : `Live test failed: ${errorMessage(error)}`,
+              : error._tag === "HeadersNotApplied"
+                ? "Your browser didn't apply the crawler user agents. Test again to allow access to this site."
+                : `Live test failed: ${errorMessage(error)}`,
           );
           render();
           return;
         }
+        state.askAccess = false;
         state.liveTest = outcome.success;
         state.report = analyze(data, state.liveTest);
         render();
