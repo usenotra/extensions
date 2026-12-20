@@ -65,13 +65,28 @@ const showMessage = (text: string) => {
   main.replaceChildren(el("p", { className: "empty" }, text));
 };
 
+// Every render replaces #main, so remember the focused control by its data-focus key and focus
+// its replacement afterwards. A control that was disabled (the live test button while it runs)
+// leaves focus on the body; it gets focus back once it's enabled again.
+let focusKey: string | null = null;
+main.addEventListener("focusin", (event) => {
+  focusKey = (event.target as Element).closest<HTMLElement>("[data-focus]")?.dataset.focus ?? null;
+});
+
 const render = () => {
   const { report } = state;
   if (!report) {
     return;
   }
+  const active = document.activeElement;
+  const restore = active === document.body || main.contains(active) ? focusKey : null;
   const scroll = document.body.scrollTop;
   main.replaceChildren(el("section", {}, renderCrawlers(report, state, actions)));
+  if (restore) {
+    main
+      .querySelector<HTMLElement>(`[data-focus="${CSS.escape(restore)}"]`)
+      ?.focus({ preventScroll: true });
+  }
   document.body.scrollTop = scroll;
 };
 
@@ -157,6 +172,7 @@ const actions: PopupActions = {
           runLiveTest(tab.id!, data, () => {
             state.testing = true;
             render();
+            flash("Testing live as each crawler…");
           }),
         );
         state.testing = false;

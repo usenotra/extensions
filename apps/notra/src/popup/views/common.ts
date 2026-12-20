@@ -33,7 +33,7 @@ export const statTile = (label: string, allowed: number, total: number, note: st
     el("div", { className: "stat-value" }, String(allowed), el("small", {}, ` / ${total} ${note}`)),
     el(
       "div",
-      { className: `meter ${level}` },
+      { className: `meter ${level}`, "aria-hidden": "true" },
       el("span", { style: `width:${Math.round(ratio * 100)}%` }),
     ),
   );

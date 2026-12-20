@@ -30,11 +30,13 @@ export const el = <K extends keyof HTMLElementTagNameMap>(
   return node;
 };
 
-/** Parses one of our own inline SVG icons. */
+/** Parses one of our own inline SVG icons. They're all decorative, so screen readers skip them. */
 export const svg = (markup: string, className = ""): Element => {
   const wrap = document.createElement("span");
   wrap.innerHTML = markup;
   const node = wrap.firstElementChild!;
+  node.setAttribute("aria-hidden", "true");
+  node.setAttribute("focusable", "false");
   if (className) {
     node.setAttribute("class", className);
   }

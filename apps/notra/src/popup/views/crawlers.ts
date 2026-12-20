@@ -16,11 +16,16 @@ const sourceLabel = (source: string) => {
 export const crawlerLogo = (crawler: Crawler) =>
   el("span", { className: "crawler-logo" }, svg(operatorLogos[crawler.operator] ?? icons.globe));
 
-const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: PopupActions) =>
+const crawlerTable = (
+  label: string,
+  verdicts: readonly Verdict[],
+  state: PopupState,
+  actions: PopupActions,
+) =>
   frame(
     el(
       "table",
-      {},
+      { "aria-label": label },
       el(
         "tbody",
         {},
@@ -31,44 +36,46 @@ const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: 
           return [
             el(
               "tr",
-              {
-                className: "crawler-row",
-                tabindex: "0",
-                "aria-expanded": String(open),
-                onclick: toggle,
-                onkeydown: (event: KeyboardEvent) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    toggle();
-                  }
-                },
-              },
+              // The whole row is clickable; the button inside gives keyboard and screen reader
+              // users the same toggle, and its click bubbles up to this handler.
+              { className: "crawler-row", onclick: toggle },
               el(
                 "td",
                 { className: "main" },
                 el(
-                  "div",
-                  { className: "crawler-id" },
+                  "button",
+                  {
+                    type: "button",
+                    className: "row-toggle crawler-id",
+                    "aria-expanded": String(open),
+                    "aria-controls": open ? `details-${crawler.id}` : null,
+                    "aria-describedby": `verdict-${crawler.id}`,
+                    "data-focus": `row:${crawler.id}`,
+                  },
                   crawlerLogo(crawler),
                   el(
-                    "div",
+                    "span",
                     { className: "crawler-text" },
                     el(
-                      "div",
+                      "span",
                       { className: "name" },
                       el("span", { className: "name-text" }, crawler.name),
                       crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
                     ),
-                    el("div", { className: "sub" }, crawler.operator),
+                    el("span", { className: "sub" }, crawler.operator),
                   ),
                 ),
               ),
-              el("td", { className: "tools" }, pill(verdict.level, verdict.label)),
+              el(
+                "td",
+                { className: "tools", id: `verdict-${crawler.id}` },
+                pill(verdict.level, verdict.label),
+              ),
             ),
             open
               ? el(
                   "tr",
-                  { className: "details" },
+                  { className: "details", id: `details-${crawler.id}` },
                   el(
                     "td",
                     { colspan: "2" },
@@ -138,10 +145,13 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
         type: "button",
         className: "button primary block",
         id: "probe",
+        "data-focus": "probe",
         disabled: state.testing || !state.data,
         onclick: () => actions.runLiveTest(),
       },
-      state.testing ? el("span", { className: "spinner" }) : svg(icons.flash),
+      state.testing
+        ? el("span", { className: "spinner", "aria-hidden": "true" })
+        : svg(icons.flash),
       state.testing
         ? "Requesting as each crawler…"
         : state.liveTest
@@ -168,9 +178,15 @@ const categoryGroup = (
   const blocked = sorted.filter((verdict) => verdict.level === "block").length;
   const collapsed = state.collapsed.has(id);
   const level = blocked === 0 ? "ok" : blocked === sorted.length ? "block" : "warn";
+  const summary = blocked
+    ? `${blocked} of ${sorted.length} blocked`
+    : `All ${sorted.length} can reach this page`;
+  // Screen readers get the summary as text; the badge only shows the count.
+  const count = pill(level, String(sorted.length), summary, "count");
+  count.setAttribute("aria-hidden", "true");
   return [
     el(
-      "div",
+      "h2",
       { className: "group-head" },
       el(
         "button",
@@ -178,21 +194,16 @@ const categoryGroup = (
           type: "button",
           className: "group-toggle",
           "aria-expanded": String(!collapsed),
+          "data-focus": `group:${id}`,
           onclick: () => actions.toggleCategory(id),
         },
         svg(icons.chevron),
         el("span", { className: "group-name" }, label),
-        pill(
-          level,
-          String(sorted.length),
-          blocked
-            ? `${blocked} of ${sorted.length} blocked`
-            : `All ${sorted.length} can reach this page`,
-          "count",
-        ),
+        count,
+        el("span", { className: "visually-hidden" }, `, ${summary}`),
       ),
     ),
-    collapsed ? null : crawlerTable(sorted, state, actions),
+    collapsed ? null : crawlerTable(label, sorted, state, actions),
   ];
 };
 
