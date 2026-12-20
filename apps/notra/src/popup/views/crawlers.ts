@@ -193,8 +193,8 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
       "p",
       { className: "probe-note" },
       state.liveTest
-        ? `Live results from ${new Date(state.liveTest.at).toLocaleTimeString()}. Requests came from your connection with each crawler's user agent, so firewalls that verify crawler IPs may answer differently.`
-        : "Requests this page once with each crawler's user agent, from your connection, to catch firewalls and bot blocking that robots.txt doesn't show.",
+        ? `Tested at ${new Date(state.liveTest.at).toLocaleTimeString()} from your connection. Firewalls that check crawler IPs may differ.`
+        : "Catches firewalls and bot blocks robots.txt can't show.",
     ),
   );
 
