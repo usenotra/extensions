@@ -45,6 +45,6 @@ pnpm --filter notra typecheck
 - **Chrome:** `chrome://extensions` → Developer mode → Load unpacked → `dist/chrome`
 - **Firefox:** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → `dist/firefox/manifest.json`
 
-Operator logos are bundled SVGs in `src/assets/logos`, from [Lobe Icons](https://github.com/lobehub/lobe-icons), [SVGL](https://svgl.app) (DuckDuckGo), [Simple Icons](https://simpleicons.org) (Amazon) and the operators' own sites (Parallel, Common Crawl). They're trademarks of their owners, and the popup footer says Notra isn't affiliated with them.
+Operator logos are bundled SVGs in `src/assets/logos`, from [Lobe Icons](https://github.com/lobehub/lobe-icons), [SVGL](https://svgl.app) (DuckDuckGo), [Simple Icons](https://simpleicons.org) (Amazon) and the operators' own sites (Parallel, Common Crawl). They're trademarks of their owners, and the popup footer says Notra isn't affiliated with them. UI icons are [Hugeicons](https://hugeicons.com) (the free, MIT-licensed set). License texts for everything bundled are in `public/THIRD_PARTY_NOTICES.md`, which ships with the extension.
 
 Crawler names, tokens, user agents and a link to each operator's own documentation live in `src/constants/crawlers.ts`, and each crawler's details in the popup link to that page. Two entries are less certain: ByteDance publishes no documentation for Bytespider, and Cohere's page lists no active bot, so those two entries say so. Where an operator documents a user agent, the live test sends that exact string.

@@ -5,7 +5,7 @@ import type { PopupActions, PopupState } from "../../types/popup.ts";
 import type { Crawler } from "../../types/crawler.ts";
 import type { Report, Verdict } from "../../types/report.ts";
 import { el, svg, withCode } from "../dom.ts";
-import { countReachable, levelOrder, pill, statTile } from "./common.ts";
+import { countReachable, frame, levelOrder, pill, statTile } from "./common.ts";
 
 const sourceLabel = (source: string) => {
   const url = new URL(source);
@@ -17,88 +17,90 @@ export const crawlerLogo = (crawler: Crawler) =>
   el("span", { className: "crawler-logo" }, svg(operatorLogos[crawler.operator] ?? icons.globe));
 
 const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: PopupActions) =>
-  el(
-    "table",
-    {},
+  frame(
     el(
-      "tbody",
+      "table",
       {},
-      verdicts.map((verdict) => {
-        const { crawler } = verdict;
-        const open = state.expanded.has(crawler.id);
-        const toggle = () => actions.toggleRow(crawler.id);
-        return [
-          el(
-            "tr",
-            {
-              className: "crawler-row",
-              tabindex: "0",
-              "aria-expanded": String(open),
-              onclick: toggle,
-              onkeydown: (event: KeyboardEvent) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  toggle();
-                }
-              },
-            },
+      el(
+        "tbody",
+        {},
+        verdicts.map((verdict) => {
+          const { crawler } = verdict;
+          const open = state.expanded.has(crawler.id);
+          const toggle = () => actions.toggleRow(crawler.id);
+          return [
             el(
-              "td",
-              { className: "main" },
+              "tr",
+              {
+                className: "crawler-row",
+                tabindex: "0",
+                "aria-expanded": String(open),
+                onclick: toggle,
+                onkeydown: (event: KeyboardEvent) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggle();
+                  }
+                },
+              },
               el(
-                "div",
-                { className: "crawler-id" },
-                crawlerLogo(crawler),
+                "td",
+                { className: "main" },
                 el(
                   "div",
-                  { className: "crawler-text" },
+                  { className: "crawler-id" },
+                  crawlerLogo(crawler),
                   el(
                     "div",
-                    { className: "name" },
-                    el("span", { className: "name-text" }, crawler.name),
-                    crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
+                    { className: "crawler-text" },
+                    el(
+                      "div",
+                      { className: "name" },
+                      el("span", { className: "name-text" }, crawler.name),
+                      crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
+                    ),
+                    el("div", { className: "sub" }, crawler.operator),
                   ),
-                  el("div", { className: "sub" }, crawler.operator),
                 ),
               ),
+              el("td", { className: "tools" }, pill(verdict.level, verdict.label)),
             ),
-            el("td", { className: "tools" }, pill(verdict.level, verdict.label)),
-          ),
-          open
-            ? el(
-                "tr",
-                { className: "details" },
-                el(
-                  "td",
-                  { colspan: "2" },
+            open
+              ? el(
+                  "tr",
+                  { className: "details" },
                   el(
-                    "ul",
-                    {},
-                    verdict.reasons.map((reason) => el("li", {}, withCode(reason))),
-                    crawler.source
-                      ? el(
-                          "li",
-                          {},
-                          "Source: ",
-                          el(
-                            "a",
-                            {
-                              className: "source-link",
-                              href: crawler.source,
-                              target: "_blank",
-                              rel: "noopener",
-                              onclick: (event: MouseEvent) => event.stopPropagation(),
-                            },
-                            sourceLabel(crawler.source),
-                          ),
-                        )
-                      : null,
+                    "td",
+                    { colspan: "2" },
+                    el(
+                      "ul",
+                      {},
+                      verdict.reasons.map((reason) => el("li", {}, withCode(reason))),
+                      crawler.source
+                        ? el(
+                            "li",
+                            {},
+                            "Source: ",
+                            el(
+                              "a",
+                              {
+                                className: "source-link",
+                                href: crawler.source,
+                                target: "_blank",
+                                rel: "noopener",
+                                onclick: (event: MouseEvent) => event.stopPropagation(),
+                              },
+                              sourceLabel(crawler.source),
+                            ),
+                          )
+                        : null,
+                    ),
                   ),
-                ),
-              )
-            : null,
-        ];
-      }),
+                )
+              : null,
+          ];
+        }),
+      ),
     ),
   );
 
@@ -134,12 +136,12 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
       "button",
       {
         type: "button",
-        className: "block-button",
+        className: "button primary block",
         id: "probe",
         disabled: state.testing || !state.data,
         onclick: () => actions.runLiveTest(),
       },
-      state.testing ? el("span", { className: "spinner" }) : svg(icons.bolt),
+      state.testing ? el("span", { className: "spinner" }) : svg(icons.flash),
       state.testing
         ? "Requesting as each crawler…"
         : state.liveTest
@@ -186,6 +188,7 @@ const categoryGroup = (
           blocked
             ? `${blocked} of ${sorted.length} blocked`
             : `All ${sorted.length} can reach this page`,
+          "count",
         ),
       ),
     ),
@@ -199,11 +202,13 @@ export const renderCrawlers = (report: Report, state: PopupState, actions: Popup
   );
   const search = report.verdicts.filter((verdict) => verdict.crawler.category === "search");
   return [
-    el(
-      "div",
-      { className: "stats" },
-      statTile("AI crawlers", countReachable(ai), ai.length, "can reach"),
-      statTile("Search engines", countReachable(search), search.length, "can reach"),
+    frame(
+      el(
+        "div",
+        { className: "stats" },
+        statTile("AI crawlers", countReachable(ai), ai.length, "can reach"),
+        statTile("Search engines", countReachable(search), search.length, "can reach"),
+      ),
     ),
     accessCallout(report),
     liveTestPanel(state, actions),

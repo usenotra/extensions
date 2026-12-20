@@ -3,9 +3,15 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { watch } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import * as esbuild from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+// Geist Mono, the design system's code font, comes from its Fontsource package.
+const geistMonoDir = dirname(require.resolve("@fontsource-variable/geist-mono/package.json"));
+const geistMono = join(geistMonoDir, "files", "geist-mono-latin-wght-normal.woff2");
+const geistMonoLicense = join(geistMonoDir, "LICENSE");
 const dist = join(root, "dist");
 const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
@@ -46,6 +52,8 @@ const build = async ({ zip }) => {
     await mkdir(out, { recursive: true });
     await cp(join(root, "public"), out, { recursive: true });
     await cp(join(root, "icons"), join(out, "icons"), { recursive: true });
+    await cp(geistMono, join(out, "fonts", "geist-mono.woff2"));
+    await cp(geistMonoLicense, join(out, "fonts", "GEIST-MONO-OFL.txt"));
     for (const file of bundle.outputFiles) {
       await writeFile(join(out, file.path.split(/[\\/]/).pop()), file.contents);
     }

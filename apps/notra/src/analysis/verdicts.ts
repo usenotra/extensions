@@ -47,7 +47,7 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   const baseline = probes.get("baseline");
 
   let level: Level = "ok";
-  let label = crawler.tokenOnly ? "Training allowed" : "Can Crawl";
+  let label = crawler.tokenOnly ? "Training allowed" : "Can crawl";
 
   if (!robotsResult.allowed) {
     level = "block";
