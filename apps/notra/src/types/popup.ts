@@ -2,14 +2,11 @@ import type { CategoryId } from "./crawler.ts";
 import type { LiveTest, PageData } from "./page.ts";
 import type { Report } from "./report.ts";
 
-export type View = "crawlers" | "content" | "signals";
-
 export interface PopupState {
   tab: chrome.tabs.Tab | null;
   data: PageData | null;
   liveTest: LiveTest | null;
   report: Report | null;
-  view: View;
   expanded: Set<string>;
   collapsed: Set<CategoryId>;
   testing: boolean;

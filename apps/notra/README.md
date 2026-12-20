@@ -21,18 +21,6 @@ For each one it reports, for the current URL:
 - **Snippets**: `nosnippet` or `max-snippet:0` flags search and AI search crawlers as **Crawlable, nosnippet**, since no text may be quoted and Google keeps the page out of AI Overviews. A positive `max-snippet:N` shows as **Snippet capped at N chars**.
 - **Live test** (optional): **Test live as crawlers** requests the page once per crawler with its user agent and no cookies, to catch 403s, challenge pages and firewalls that block by user agent. The requests come from your own connection, so a firewall that verifies crawler IP addresses can answer differently than it would to the real crawler.
 
-## Content
-
-Most AI crawlers don't run JavaScript. The Content tab fetches the page's raw HTML without cookies and compares it to the rendered page:
-
-- words in the HTML vs after JavaScript, and the share of the visible vocabulary that's already in the HTML
-- title, description, canonical, H1s, headings, links, images without alt, JSON-LD types, Open Graph and language, with differences after JavaScript highlighted
-- the text a non-rendering crawler reads, with a copy button
-
-## Signals
-
-Site files and page directives: robots.txt status and size, `Content-Signal` lines, `schemamap`, `llms.txt`, `llms-full.txt`, `sitemap.xml` and the sitemaps robots.txt lists, TDM reservation (`tdm-reservation` header or meta, `/.well-known/tdmrep.json`), crawl-delay, `X-Robots-Tag`, meta robots and `data-nosnippet`.
-
 **Copy report** copies the whole check as Markdown.
 
 ## Permissions

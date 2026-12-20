@@ -424,10 +424,6 @@ button:focus-visible,
 }
 
 .site-bar[hidden],
-.tabs[hidden] {
-  display: none;
-}
-
 .site-favicon {
   flex-shrink: 0;
   width: 16px;
@@ -448,52 +444,6 @@ button:focus-visible,
 .site-label strong {
   color: var(--fg);
   font-weight: 500;
-}
-
-/* Tabs */
-
-.tabs {
-  display: flex;
-  gap: 2px;
-  margin: 0 -4px;
-}
-
-.tabs button {
-  position: relative;
-  padding: 6px 8px 10px;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  font-weight: 500;
-}
-
-.tabs button:hover {
-  color: var(--fg);
-}
-
-.tabs button[aria-selected="true"] {
-  color: var(--fg);
-}
-
-.tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.tab-count {
-  margin-left: 4px;
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  background: var(--danger-bg);
-  color: var(--danger);
 }
 
 /* Summary tiles */
@@ -687,80 +637,15 @@ h2 {
   margin-top: 2px;
 }
 
-.details code,
-.facts code {
+.details code {
   font-family: var(--font-mono);
   font-size: 11px;
-  word-break: break-all;
-}
-
-.details code {
   word-break: normal;
   overflow-wrap: anywhere;
   padding: 1px 4px;
   border-radius: 4px;
   color: var(--fg);
   background: color-mix(in srgb, var(--fg) 8%, transparent);
-}
-
-/* Fact tables */
-
-.facts td.key {
-  width: 1%;
-  white-space: nowrap;
-  color: var(--muted);
-  font-size: 12px;
-  vertical-align: top;
-}
-
-.facts td.value {
-  max-width: 0;
-  width: 100%;
-  overflow-wrap: anywhere;
-  font-size: 12px;
-}
-
-.facts td.value .sub {
-  margin-top: 2px;
-}
-
-.diff {
-  color: var(--warn);
-  font-weight: 500;
-}
-
-.preview {
-  margin: 0;
-  max-height: 220px;
-  overflow: auto;
-  padding: 10px 12px;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--card-radius);
-  corner-shape: squircle;
-  box-shadow: var(--card-shadow);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  scrollbar-width: thin;
-}
-
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin: 6px 4px 0;
-}
-
-.row-actions .link {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.row-actions .link:hover {
-  color: var(--fg);
 }
 
 .spinner {
