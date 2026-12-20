@@ -1,0 +1,25 @@
+{
+  "name": "notra",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "typescript": "^7.0.2"
+  }
+}

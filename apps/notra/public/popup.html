@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" class="popup">
+  <head>
+    <meta charset="utf-8" />
+    <title>Notra</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="header-row">
+        <h1><img src="icons/icon.svg" alt="" width="22" height="22" />Notra</h1>
+        <div class="actions">
+          <button type="button" class="button ghost sm" id="copy-report" disabled>
+            Copy report
+          </button>
+          <button type="button" class="button ghost sm" id="rescan" disabled>Rescan</button>
+        </div>
+      </div>
+
+      <div id="site-bar" class="site-bar" hidden></div>
+    </header>
+
+    <main id="main"></main>
+
+    <footer class="site-footer">
+      <span class="copyright"
+        >© 2026
+        <a href="https://usenotra.com" target="_blank" rel="noopener"
+          >Notra, Inc.<span class="visually-hidden"> (opens in a new tab)</span></a
+        ></span
+      >
+      <span class="disclaimer"
+        >Crawler logos are trademarks of their owners. Notra isn't affiliated with or endorsed by
+        them. <a href="licenses.html">Licenses</a></span
+      >
+    </footer>
+    <p id="status" role="status"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

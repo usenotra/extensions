@@ -1,0 +1,968 @@
+/*
+ * Notra product UI, per app.usenotra.com/design.md: dualtone surfaces, violet for the
+ * action, Inter for type and Geist Mono for code. Token values are copied from there.
+ */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/inter.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/geist-mono.woff2") format("woff2-variations");
+}
+
+:root {
+  color-scheme: light dark;
+
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 9%);
+  --card: hsl(0 0% 100%);
+  --muted: oklch(0.967 0 0);
+  /* Text tokens are tuned for WCAG AAA (7:1) on every surface they sit on, including muted hover rows */
+  --muted-foreground: oklch(0.42 0 0);
+  --subtle-foreground: oklch(0.42 0 0);
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.915 0 0);
+  /* Notra brand primary (#8B5CF6, usenotra.com/brand.md). White on it is 4.23:1, so filled
+     buttons darken toward the bottom behind their label (see .button.primary); links use a darker shade of the same hue (AAA). */
+  --primary: oklch(0.6056 0.2189 292.7172);
+  --primary-foreground: oklch(1 0 0);
+  --link: oklch(0.45 0.2 292.7172);
+  --ring: var(--primary);
+
+  --shell: #f2f2f2;
+  --shell-border: #e4e4e4;
+  --table-card: #ffffff;
+  --table-card-border: #e3e3e3;
+  --table-row-border: #eeeeee;
+  --table-frame: var(--muted);
+  --shadow-table-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
+
+  /* Status: green, yellow and red fills for tints and meters, darker badge text at 7:1 or
+     more on the tinted pill (WCAG AAA) */
+  --success: oklch(0.6 0.16 150);
+  --warning: oklch(0.8 0.165 85);
+  --danger: oklch(0.6 0.22 27);
+  --badge-success: oklch(0.4 0.12 150);
+  --badge-warning: oklch(0.42 0.1 75);
+  --badge-danger: oklch(0.42 0.18 27);
+  --tint: 12%;
+
+  --radius: 0.5rem;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-card: 13px;
+  --radius-frame: 12px;
+  --radius-frame-body: 9px;
+  --radius-button: 0.75rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  --toast-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.06),
+    0 8px 24px -8px rgb(0 0 0 / 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.17 0.006 270);
+    --foreground: hsl(0 0% 98%);
+    --card: oklch(0.195 0.006 270);
+    --muted: oklch(0.27 0.006 270);
+    --muted-foreground: oklch(0.82 0.006 270);
+    --subtle-foreground: oklch(0.8 0.006 270);
+    --border: oklch(0.31 0.006 270);
+    --input: oklch(0.33 0.006 270);
+    --primary: oklch(0.6056 0.2189 292.7172);
+    --primary-foreground: oklch(1 0 0);
+    --link: oklch(0.84 0.09 292.7172);
+
+    --shell: #161616;
+    --shell-border: #232323;
+    --table-card: #1f1f1f;
+    --table-card-border: #333333;
+    --table-row-border: #292929;
+    --table-frame: var(--shell);
+    --shadow-table-card: inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+    --success: oklch(0.72 0.17 150);
+    --warning: oklch(0.84 0.16 88);
+    --danger: oklch(0.66 0.2 25);
+    --badge-success: oklch(0.88 0.14 150);
+    --badge-warning: oklch(0.92 0.13 92);
+    --badge-danger: oklch(0.86 0.1 22);
+    --tint: 20%;
+
+    --toast-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4),
+      0 8px 24px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: 120px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 25%, transparent) transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  width: 380px;
+  padding: 16px;
+  font: 400 13px/1.45 var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html.popup {
+  height: 600px;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+html.popup body {
+  height: 600px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 120px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 25%, transparent) transparent;
+  padding-top: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.source-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -16px 12px;
+  padding: 14px 16px 12px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h1 img {
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* Buttons: kit sizes and the Depth style for filled variants */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  corner-shape: squircle;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.button.sm {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.8px;
+  border-radius: var(--radius-md);
+  corner-shape: round;
+}
+
+.button.block {
+  display: flex;
+  width: 100%;
+}
+
+/* The fill starts at the brand violet and darkens downward, so the band behind the 14px label
+   stays at 4.88:1 or more against white (WCAG AA) while the button keeps the brand color */
+.button.primary {
+  height: 36px;
+  color: var(--primary-foreground);
+  font-weight: 600;
+  background: linear-gradient(
+    to bottom,
+    var(--primary),
+    color-mix(in oklab, var(--primary) 82%, black)
+  );
+  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.button.primary:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.button.ghost {
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.button.ghost:hover:not(:disabled) {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+a.button:hover {
+  text-decoration: none;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.button.primary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* A transparent outline shows up in forced-colors mode, which drops the ring below. */
+.button.ghost:focus-visible,
+.group-toggle:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Site bar: the page being checked, as a flat card */
+
+.site-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+  font-size: 12px;
+}
+
+.site-bar[hidden] {
+  display: none;
+}
+
+.site-favicon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  color: var(--muted-foreground);
+}
+
+.site-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+.site-label strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.site-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.site-status .spinner {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+}
+
+/* Framed cards and tables: a 12px frame with a 2px rim around a 9px body */
+
+.frame {
+  padding: 2px;
+  background: var(--table-frame);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-frame);
+}
+
+.frame > table,
+.frame-body {
+  width: 100%;
+  background: var(--table-card);
+  border: 1px solid var(--table-card-border);
+  border-radius: var(--radius-frame-body);
+  box-shadow: var(--shadow-table-card);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+td {
+  height: 48px;
+  padding: 8px 12px;
+  vertical-align: middle;
+}
+
+tr + tr td {
+  border-top: 1px solid var(--table-row-border);
+}
+
+td.main {
+  width: 100%;
+  max-width: 0;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+td.tools {
+  white-space: nowrap;
+  padding-left: 0;
+  text-align: right;
+}
+
+/* Summary: one framed card, two metrics divided by a hairline */
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.stat {
+  padding: 12px 14px;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--table-row-border);
+}
+
+.stat-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stat-value {
+  margin-top: 2px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value small {
+  margin-left: 2px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.meter {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+
+.meter.warn span {
+  background: var(--warning);
+}
+
+.meter.block span {
+  background: var(--danger);
+}
+
+/* Callouts: a status tint with foreground text and a bold label */
+
+.callout {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--warning) var(--tint), transparent);
+}
+
+.callout.block {
+  background: color-mix(in oklab, var(--danger) var(--tint), transparent);
+}
+
+.callout.ok {
+  background: color-mix(in oklab, var(--success) var(--tint), transparent);
+}
+
+.callout strong {
+  font-weight: 600;
+}
+
+/* Live test */
+
+.probe {
+  margin-top: 12px;
+}
+
+/* Crawler groups */
+
+.group-head {
+  display: flex;
+  align-items: center;
+  margin: 16px 0 6px;
+  font: inherit;
+}
+
+.group-toggle {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  margin: 0 -4px;
+  color: var(--foreground);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.group-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.group-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Crawler rows */
+
+.crawler-row {
+  cursor: pointer;
+}
+
+.crawler-row td {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.crawler-row:hover td {
+  background: var(--muted);
+}
+
+/* The row's toggle is a plain button that looks like the row; the row shows its focus ring */
+.row-toggle {
+  /* A button keeps its content's min width; without this the name column can't shrink and the
+     table pushes the badges past the popup's edge */
+  contain: inline-size;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-toggle:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.crawler-row:has(.row-toggle:focus-visible) td {
+  box-shadow:
+    inset 0 2px 0 var(--ring),
+    inset 0 -2px 0 var(--ring);
+}
+
+.crawler-row:has(.row-toggle:focus-visible) td:first-child {
+  box-shadow:
+    inset 2px 0 0 var(--ring),
+    inset 0 2px 0 var(--ring),
+    inset 0 -2px 0 var(--ring);
+}
+
+.crawler-row:has(.row-toggle:focus-visible) td:last-child {
+  box-shadow:
+    inset -2px 0 0 var(--ring),
+    inset 0 2px 0 var(--ring),
+    inset 0 -2px 0 var(--ring);
+}
+
+.crawler-id {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.crawler-text {
+  display: block;
+  min-width: 0;
+}
+
+/* Brand marks keep their own artwork; one-colour marks take the text colour */
+.crawler-logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--foreground);
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+}
+
+.crawler-logo svg {
+  width: 16px;
+  height: 16px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* Badges: pill, 12% status tint with the stronger badge text */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--badge-success);
+  background: color-mix(in oklab, var(--success) var(--tint), transparent);
+}
+
+.pill.warn {
+  color: var(--badge-warning);
+  background: color-mix(in oklab, var(--warning) var(--tint), transparent);
+}
+
+.pill.block {
+  color: var(--badge-danger);
+  background: color-mix(in oklab, var(--danger) var(--tint), transparent);
+}
+
+.pill.muted {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+/* Trimmed to the digits' cap height so the count sits exactly in the middle of the pill */
+.pill.count {
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Expanded crawler details, part of the row above */
+
+.details td {
+  height: auto;
+  padding: 0;
+  border-top: 0 !important;
+}
+
+.details ul {
+  margin: 0;
+  padding: 0 12px 12px 30px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+  /* Long documentation URLs and robots.txt lines have no break points; without this they set the
+     table's minimum width and push the badges past the popup's edge */
+  overflow-wrap: anywhere;
+}
+
+.details li + li {
+  margin-top: 2px;
+}
+
+/* Full width under the findings; the bordered ghost style keeps it visible on the row band */
+.details .copy-prompt {
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.details code {
+  padding: 1px 4px;
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  background: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* Empty message and footer */
+
+.empty {
+  margin: 16px 0 0;
+  color: var(--muted-foreground);
+}
+
+.site-footer {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--subtle-foreground);
+  font-size: 11px;
+  text-align: center;
+}
+
+.site-footer .copyright {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.site-footer .copyright a {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.site-footer .disclaimer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.site-footer .disclaimer a:hover {
+  color: var(--foreground);
+}
+
+.site-footer .disclaimer {
+  display: block;
+  margin-top: 4px;
+  text-wrap: balance;
+}
+
+/* Licenses page, opened inside the popup from the footer */
+
+html.licenses .header-row {
+  justify-content: flex-start;
+  gap: 4px;
+  margin-bottom: 0;
+}
+
+html.licenses .back {
+  margin-left: -8px;
+  padding-left: 4px;
+}
+
+html.licenses main {
+  padding-bottom: 16px;
+}
+
+html.licenses h2 {
+  margin: 28px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html.licenses .lead {
+  margin: 0 0 16px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+html.licenses .name a {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.license {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--muted);
+  border-radius: var(--radius-md);
+  font: 11px/1.55 var(--font-mono);
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+}
+
+.license p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.license p + p {
+  margin-top: 10px;
+}
+
+/* Toast */
+
+#status {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 2;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background: linear-gradient(
+    to bottom,
+    var(--background),
+    color-mix(in oklab, var(--muted) 60%, var(--background))
+  );
+  box-shadow: var(--toast-shadow);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+#status:empty {
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.97);
+  transition-duration: 100ms;
+}
+
+/* Spinner and loading skeleton */
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.site-status .spinner {
+  color: var(--link);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sk {
+  display: block;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+      90deg,
+      transparent 25%,
+      color-mix(in oklab, var(--foreground) 5%, transparent) 50%,
+      transparent 75%
+    )
+    var(--muted);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s var(--ease-out) infinite;
+}
+
+.sk-gap {
+  margin-top: 8px;
+}
+
+.sk-button {
+  height: 32px;
+  border-radius: var(--radius-button);
+  corner-shape: squircle;
+}
+
+.sk-head {
+  margin: 20px 0 10px;
+}
+
+.sk-logo {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-lg);
+}
+
+.skeleton td.tools .sk {
+  margin-left: auto;
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Reduced motion: no movement, keep short colour and opacity fades */
+
+@media (prefers-reduced-motion: reduce) {
+  .group-toggle svg,
+  #status {
+    transition: opacity var(--duration-fast) linear;
+  }
+  #status,
+  #status:empty {
+    transform: translate(-50%, 0);
+  }
+  .sk {
+    animation: none;
+  }
+  .spinner {
+    animation-duration: 2s;
+  }
+}
