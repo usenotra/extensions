@@ -16,16 +16,24 @@ const dist = join(root, "dist");
 const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
 
-// popup.js runs in the popup; page.js is injected into the inspected tab on demand.
+// popup.js runs in the popup; page.js is injected into the inspected tab on demand;
+// background.js opens the getting-started page after install.
 const entryPoints = {
   popup: join(root, "src/popup/main.ts"),
   page: join(root, "src/page/main.ts"),
+  background: join(root, "src/background/main.ts"),
 };
 
+// Chrome runs the background script as a service worker, Firefox as an event page.
 const manifestFor = (manifest, target, version) => {
   const { browser_specific_settings: gecko, ...rest } = manifest;
   return target === "firefox"
-    ? { ...rest, version, browser_specific_settings: gecko }
+    ? {
+        ...rest,
+        version,
+        background: { scripts: [rest.background.service_worker] },
+        browser_specific_settings: gecko,
+      }
     : { ...rest, version };
 };
 

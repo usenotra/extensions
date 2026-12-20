@@ -5,6 +5,9 @@
   "description": "See which search engines and AI crawlers can reach the page you're on, and what blocks them.",
   "permissions": ["activeTab", "scripting", "declarativeNetRequestWithHostAccess", "storage"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Crawler access",
     "default_popup": "popup.html",

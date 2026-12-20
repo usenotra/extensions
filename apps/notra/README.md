@@ -35,7 +35,7 @@ Results are cached per URL in session storage (the last 25 pages, cleared when t
 
 ## Develop
 
-The extension is TypeScript, bundled with esbuild into two scripts: `popup.js` for the popup and `page.js`, which is injected into the tab being checked. The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
+The extension is TypeScript, bundled with esbuild into three scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, and `background.js`, which opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
 
 ```sh
 pnpm --filter notra dev        # rebuild on change
