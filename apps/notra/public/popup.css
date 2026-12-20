@@ -739,3 +739,162 @@ h2 {
     animation-duration: 2s;
   }
 }
+
+/* Collapsible crawler categories, as in Saved Filters' groups */
+
+.group-head {
+  display: flex;
+  align-items: center;
+  margin: 16px 0 6px;
+}
+
+.group-toggle {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  color: color-mix(in srgb, var(--muted) 85%, transparent);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.group-toggle:hover {
+  color: var(--fg);
+}
+
+.group-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.group-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-count {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 16px;
+}
+
+.group-count.ok {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.group-count.warn {
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.group-count.block {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.source-link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-toggle svg {
+    transition: none;
+  }
+}
+
+/* Refresh indicator and loading skeleton */
+
+.site-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.site-status .spinner {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sk {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fg) 7%, transparent) 25%,
+    color-mix(in srgb, var(--fg) 12%, transparent) 50%,
+    color-mix(in srgb, var(--fg) 7%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.sk-gap {
+  margin-top: 8px;
+}
+
+.sk-button {
+  height: 34px;
+  border-radius: var(--button-radius);
+  corner-shape: squircle;
+}
+
+.sk-head {
+  margin: 18px 4px 8px;
+}
+
+.skeleton td.tools .sk {
+  margin-left: auto;
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

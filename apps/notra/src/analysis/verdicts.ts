@@ -1,0 +1,139 @@
+import type { Crawler, Level } from "../types/crawler.ts";
+import type { DirectiveScopes } from "../types/directives.ts";
+import type { PageData, ProbeResult } from "../types/page.ts";
+import type { Verdict } from "../types/report.ts";
+import type { ParsedRobots, RobotsCheck, RobotsState } from "../types/robots.ts";
+import { directivesFor, hasNoindex, snippetLimit } from "../utils/directives.ts";
+import { formatBytes } from "../utils/format.ts";
+import { isChallenge } from "../utils/probe.ts";
+import { checkRobots } from "../utils/robots.ts";
+
+export interface VerdictInput {
+  readonly data: PageData;
+  readonly robots: ParsedRobots | null;
+  readonly robotsInfo: RobotsState;
+  readonly metaScopes: DirectiveScopes;
+  readonly renderedMetaScopes: DirectiveScopes;
+  readonly headerScopes: DirectiveScopes;
+  readonly probes: ReadonlyMap<string, ProbeResult>;
+}
+
+const snippetCategories: ReadonlySet<Crawler["category"]> = new Set([
+  "search",
+  "ai-search",
+  "ai-api",
+]);
+
+/** Decides what one crawler gets on this URL, and why. */
+export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
+  const { data, robots, robotsInfo, probes } = input;
+  const rawOk = data.raw.ok && data.raw.status < 400;
+  const robotsResult: RobotsCheck = robots
+    ? checkRobots(robots, crawler.tokens, data.url, crawler)
+    : { allowed: !robotsInfo.disallowAll, agent: null, rule: null };
+  const directives = [
+    ...directivesFor(input.metaScopes, crawler.tokens),
+    ...directivesFor(input.headerScopes, crawler.tokens),
+  ];
+  const noindex = hasNoindex(directives);
+  const jsNoindex =
+    !noindex &&
+    Boolean(crawler.rendersJs) &&
+    hasNoindex(directivesFor(input.renderedMetaScopes, crawler.tokens));
+  const noai = directives.includes("noai");
+  const snippet = snippetLimit(directives);
+  const showsSnippets = snippetCategories.has(crawler.category);
+  const probe = probes.get(crawler.id) ?? null;
+  const baseline = probes.get("baseline");
+
+  let level: Level = "ok";
+  let label = crawler.tokenOnly ? "Training allowed" : "Can crawl";
+
+  if (!robotsResult.allowed) {
+    level = "block";
+    label = crawler.tokenOnly ? "Opted out" : "Blocked by robots.txt";
+  } else if (!crawler.tokenOnly && probe) {
+    if (!probe.ok) {
+      level = "block";
+      label = "Request failed";
+    } else if (isChallenge(probe)) {
+      level = "block";
+      label = "Gets a challenge page";
+    } else if (probe.status >= 400) {
+      level = "block";
+      label = `Server returns ${probe.status}`;
+    }
+  }
+  if (level === "ok" && !crawler.tokenOnly) {
+    if (!rawOk) {
+      level = "block";
+      label = data.raw.ok ? `Page returns ${data.raw.status}` : "Page fetch failed";
+    } else if (noindex && crawler.category !== "ai-training" && crawler.category !== "ai-agent") {
+      level = "warn";
+      label = "Crawlable, noindex";
+    } else if (jsNoindex) {
+      level = "warn";
+      label = "noindex after JavaScript";
+    } else if (snippet.none && showsSnippets) {
+      level = "warn";
+      label = "Crawlable, nosnippet";
+    } else if (snippet.max !== null && showsSnippets) {
+      level = "warn";
+      label = `Snippet capped at ${snippet.max} chars`;
+    } else if (noai && crawler.category === "ai-training") {
+      level = "warn";
+      label = "Crawlable, marked noai";
+    } else if (
+      probe?.ok &&
+      baseline?.ok &&
+      baseline.textLength > 200 &&
+      probe.textLength < baseline.textLength * 0.5
+    ) {
+      level = "warn";
+      label = "Gets less content";
+    }
+  }
+
+  const reasons: string[] = [];
+  if (robotsResult.rule) {
+    const { rule } = robotsResult;
+    reasons.push(
+      `robots.txt line ${rule.line}: ${rule.allow ? "Allow" : "Disallow"}: ${rule.path} (group “${robotsResult.agent}”)`,
+    );
+  } else if (robots) {
+    reasons.push(
+      robotsResult.agent
+        ? `No rule matches this URL in the “${robotsResult.agent}” group.`
+        : "robots.txt has no group for this crawler or for *.",
+    );
+  } else {
+    reasons.push(robotsInfo.detail);
+  }
+  if (directives.length) {
+    reasons.push(`Directives: ${[...new Set(directives)].join(", ")}`);
+  }
+  if (jsNoindex) {
+    reasons.push("JavaScript adds a noindex meta tag after the page loads.");
+  }
+  if (showsSnippets && snippet.none) {
+    reasons.push(
+      "nosnippet or max-snippet:0: the page can rank, but no text from it may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode.",
+    );
+  } else if (showsSnippets && snippet.max !== null) {
+    reasons.push(
+      `max-snippet:${snippet.max}: results and AI answers may quote at most ${snippet.max} characters of this page.`,
+    );
+  }
+  if (probe?.ok) {
+    reasons.push(
+      `Live request: ${probe.status}, ${formatBytes(probe.bytes)}, ${probe.ms} ms${probe.redirected ? `, redirected to ${probe.url}` : ""}`,
+    );
+  } else if (probe) {
+    reasons.push(`Live request failed: ${probe.error}`);
+  }
+  if (crawler.note) {
+    reasons.push(crawler.note);
+  }
+
+  return { crawler, level, label, reasons, robots: robotsResult, probe };
+};

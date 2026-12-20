@@ -3,11 +3,18 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { watch } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as esbuild from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
+
+// popup.js runs in the popup; page.js is injected into the inspected tab on demand.
+const entryPoints = {
+  popup: join(root, "src/popup/main.ts"),
+  page: join(root, "src/page/main.ts"),
+};
 
 const manifestFor = (manifest, target, version) => {
   const { browser_specific_settings: gecko, ...rest } = manifest;
@@ -21,11 +28,26 @@ const build = async ({ zip }) => {
   const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
   await rm(dist, { recursive: true, force: true });
 
+  // Store reviewers read the bundles, so they stay unminified.
+  const bundle = await esbuild.build({
+    entryPoints,
+    bundle: true,
+    format: "iife",
+    target: ["chrome120", "firefox140"],
+    legalComments: "none",
+    write: false,
+    outdir: "out",
+    logLevel: "warning",
+  });
+
   for (const target of targets) {
     const out = join(dist, target);
     await mkdir(out, { recursive: true });
-    await cp(join(root, "src"), join(out, "src"), { recursive: true });
+    await cp(join(root, "public"), out, { recursive: true });
     await cp(join(root, "icons"), join(out, "icons"), { recursive: true });
+    for (const file of bundle.outputFiles) {
+      await writeFile(join(out, file.path.split(/[\\/]/).pop()), file.contents);
+    }
     await writeFile(
       join(out, "manifest.json"),
       `${JSON.stringify(manifestFor(manifest, target, pkg.version), null, 2)}\n`,
@@ -43,7 +65,7 @@ await build({ zip: !watching });
 
 if (watching) {
   let timer;
-  for (const path of ["src", "icons", "manifest.json"]) {
+  for (const path of ["src", "public", "icons", "manifest.json"]) {
     watch(join(root, path), { recursive: true }, () => {
       clearTimeout(timer);
       timer = setTimeout(() => build({ zip: false }).catch(console.error), 100);

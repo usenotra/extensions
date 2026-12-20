@@ -1,14 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { parseXRobotsTag, snippetLimit } from "../src/utils/directives.ts";
+import { checkRobots as check, parseRobots as parse } from "../src/utils/robots.ts";
 
-await import("../src/constants.js");
-await import("../src/robots.js");
-await import("../src/analyze.js");
-
-const { parse, check } = globalThis.NotraRobots;
-const { parseXRobotsTag } = globalThis.NotraAnalyze;
-
-const allowed = (text, tokens, url) => check(parse(text), tokens, url).allowed;
+const allowed = (text: string, tokens: string[], url: string) =>
+  check(parse(text), tokens, url).allowed;
 
 test("falls back to the * group", () => {
   const txt = "User-agent: *\nDisallow: /private\n";
@@ -71,8 +67,8 @@ test("collects sitemaps, crawl-delay and content signals", () => {
     "Sitemap: https://a.com/s.xml\nUser-agent: *\nContent-Signal: search=yes, ai-train=no\nCrawl-delay: 5\nAllow: /\n",
   );
   assert.deepEqual(robots.sitemaps, ["https://a.com/s.xml"]);
-  assert.deepEqual(robots.groups[0].contentSignals, ["search=yes, ai-train=no"]);
-  assert.equal(robots.groups[0].crawlDelay, "5");
+  assert.deepEqual(robots.groups[0]!.contentSignals, ["search=yes, ai-train=no"]);
+  assert.equal(robots.groups[0]!.crawlDelay, "5");
 });
 
 test("X-Robots-Tag scopes directives to a crawler", () => {
@@ -81,4 +77,25 @@ test("X-Robots-Tag scopes directives to a crawler", () => {
     googlebot: ["nofollow", "max-snippet:0"],
   });
   assert.deepEqual(parseXRobotsTag("max-snippet: 20, noai"), { "*": ["max-snippet: 20", "noai"] });
+});
+
+test("snippet limits from nosnippet and max-snippet", () => {
+  assert.deepEqual(snippetLimit(["index", "nosnippet"]), { none: true, max: 0 });
+  assert.deepEqual(snippetLimit(["max-snippet:0"]), { none: true, max: 0 });
+  assert.deepEqual(snippetLimit(["max-snippet: 50", "max-snippet:120"]), { none: false, max: 50 });
+  assert.deepEqual(snippetLimit(["max-snippet:-1"]), { none: false, max: null });
+  assert.deepEqual(snippetLimit(["noindex"]), { none: false, max: null });
+});
+
+test("mergeWildcard applies the crawler's group and * together (Firecrawl)", () => {
+  const robots = parse(
+    "User-agent: *\nDisallow: /private\n\nUser-agent: FirecrawlAgent\nDisallow: /docs\n",
+  );
+  const options = { mergeWildcard: true };
+  assert.equal(
+    check(robots, ["firecrawlagent"], "https://a.com/private/x", options).allowed,
+    false,
+  );
+  assert.equal(check(robots, ["firecrawlagent"], "https://a.com/docs/x", options).allowed, false);
+  assert.equal(check(robots, ["firecrawlagent"], "https://a.com/private/x").allowed, true);
 });

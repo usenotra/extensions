@@ -3,11 +3,11 @@
   "name": "Notra: Crawler Access",
   "version": "0.1.0",
   "description": "See which search and AI crawlers can reach the page you're on, and the content they get without JavaScript. Runs fully in your browser.",
-  "permissions": ["activeTab", "scripting", "declarativeNetRequest"],
+  "permissions": ["activeTab", "scripting", "declarativeNetRequest", "storage"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "action": {
     "default_title": "Crawler access",
-    "default_popup": "src/popup.html",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",
       "32": "icons/32.png",
