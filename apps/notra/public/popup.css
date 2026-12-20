@@ -730,10 +730,73 @@ td.tools {
   font-weight: 500;
 }
 
+.site-footer .disclaimer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.site-footer .disclaimer a:hover {
+  color: var(--foreground);
+}
+
 .site-footer .disclaimer {
   display: block;
   margin-top: 4px;
   text-wrap: balance;
+}
+
+/* Licenses page, opened from the footer */
+
+html.licenses body {
+  width: auto;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+html.licenses h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html.licenses h2 {
+  margin: 28px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html.licenses .lead {
+  margin: 6px 0 16px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+html.licenses .name a {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.license {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--muted);
+  border-radius: var(--radius-md);
+  font: 11px/1.55 var(--font-mono);
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+}
+
+.license p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.license p + p {
+  margin-top: 10px;
 }
 
 /* Toast */
