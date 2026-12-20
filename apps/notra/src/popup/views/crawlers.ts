@@ -4,7 +4,7 @@ import { operatorLogos } from "../../constants/logos.ts";
 import type { PopupActions, PopupState } from "../../types/popup.ts";
 import type { Crawler } from "../../types/crawler.ts";
 import type { Report, Verdict } from "../../types/report.ts";
-import { el, svg, withCode } from "../dom.ts";
+import { el, newTabHint, svg, withCode } from "../dom.ts";
 import { countReachable, frame, levelOrder, pill, statTile } from "./common.ts";
 
 const sourceLabel = (source: string) => {
@@ -98,6 +98,7 @@ const crawlerTable = (
                                 onclick: (event: MouseEvent) => event.stopPropagation(),
                               },
                               sourceLabel(crawler.source),
+                              newTabHint(),
                             ),
                           )
                         : null,

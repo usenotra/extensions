@@ -43,6 +43,10 @@ export const svg = (markup: string, className = ""): Element => {
   return node;
 };
 
+/** Screen reader text for links that open in a new tab. */
+export const newTabHint = () =>
+  el("span", { className: "visually-hidden" }, " (opens in a new tab)");
+
 /** Text with `backtick` spans rendered as inline code, as verdict reasons write robots.txt lines. */
 export const withCode = (text: string): (string | HTMLElement)[] =>
   text.split("`").map((part, index) => (index % 2 ? el("code", {}, part) : part));
