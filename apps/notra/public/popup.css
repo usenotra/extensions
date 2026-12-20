@@ -508,13 +508,6 @@ td.tools {
   margin-top: 12px;
 }
 
-.probe-note {
-  margin: 6px 2px 0;
-  color: var(--subtle-foreground);
-  font-size: 12px;
-  text-wrap: pretty;
-}
-
 /* Crawler groups */
 
 .group-head {

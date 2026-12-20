@@ -178,6 +178,8 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
         id: "probe",
         "data-focus": "probe",
         disabled: state.testing || !state.data,
+        title:
+          "Requests the page as each crawler from your connection. Firewalls that check crawler IPs may answer differently.",
         onclick: () => actions.runLiveTest(),
       },
       state.testing
@@ -188,13 +190,6 @@ const liveTestPanel = (state: PopupState, actions: PopupActions) =>
         : state.liveTest
           ? "Test again as crawlers"
           : "Test live as crawlers",
-    ),
-    el(
-      "p",
-      { className: "probe-note" },
-      state.liveTest
-        ? `Tested at ${new Date(state.liveTest.at).toLocaleTimeString()} from your connection. Firewalls that check crawler IPs may differ.`
-        : "Catches firewalls and bot blocks robots.txt can't show.",
     ),
   );
 
