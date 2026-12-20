@@ -728,6 +728,14 @@ td.tools {
   margin-top: 2px;
 }
 
+/* Full width under the findings; the bordered ghost style keeps it visible on the row band */
+.details .copy-prompt {
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
 .details code {
   padding: 1px 4px;
   border-radius: var(--radius-md);

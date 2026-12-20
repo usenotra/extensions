@@ -4,6 +4,7 @@ import { operatorLogos } from "../../constants/logos.ts";
 import type { PopupActions, PopupState } from "../../types/popup.ts";
 import type { Crawler } from "../../types/crawler.ts";
 import type { Report, Verdict } from "../../types/report.ts";
+import { crawlerPrompt } from "../crawler-prompt.ts";
 import { el, newTabHint, svg, withCode } from "../dom.ts";
 import { countReachable, frame, levelOrder, pill, statTile } from "./common.ts";
 
@@ -15,6 +16,33 @@ const sourceLabel = (source: string) => {
 /** The operator's logo in a small tile, or a globe for an operator without one. */
 export const crawlerLogo = (crawler: Crawler) =>
   el("span", { className: "crawler-logo" }, svg(operatorLogos[crawler.operator] ?? icons.globe));
+
+/** Copies a prompt for an AI assistant to explain and fix this crawler's warning or block. */
+const copyPromptButton = (
+  verdict: Verdict,
+  report: Report,
+  state: PopupState,
+  actions: PopupActions,
+) =>
+  el(
+    "button",
+    {
+      type: "button",
+      className: "button ghost sm block copy-prompt",
+      "data-focus": `prompt:${verdict.crawler.id}`,
+      onclick: () =>
+        actions.copy(
+          crawlerPrompt(
+            report,
+            verdict,
+            state.liveTest?.results.find((result) => result.id === "baseline"),
+          ),
+          `Copied a prompt about ${verdict.crawler.name}.`,
+        ),
+    },
+    svg(icons.copy),
+    "Copy prompt to fix this",
+  );
 
 const crawlerTable = (
   label: string,
@@ -102,6 +130,9 @@ const crawlerTable = (
                           )
                         : null,
                     ),
+                    verdict.level === "ok" || !state.report
+                      ? null
+                      : copyPromptButton(verdict, state.report, state, actions),
                   ),
                 )
               : null,
