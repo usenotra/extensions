@@ -694,6 +694,15 @@ h2 {
   word-break: break-all;
 }
 
+.details code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
 /* Fact tables */
 
 .facts td.key {

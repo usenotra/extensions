@@ -4,7 +4,7 @@ import { operatorLogos } from "../../constants/logos.ts";
 import type { PopupActions, PopupState } from "../../types/popup.ts";
 import type { Crawler } from "../../types/crawler.ts";
 import type { Report, Verdict } from "../../types/report.ts";
-import { el, svg } from "../dom.ts";
+import { el, svg, withCode } from "../dom.ts";
 import { countReachable, levelOrder, pill, statTile } from "./common.ts";
 
 const sourceLabel = (source: string) => {
@@ -74,7 +74,7 @@ const crawlerTable = (verdicts: readonly Verdict[], state: PopupState, actions: 
                   el(
                     "ul",
                     {},
-                    verdict.reasons.map((reason) => el("li", {}, reason)),
+                    verdict.reasons.map((reason) => el("li", {}, withCode(reason))),
                     crawler.source
                       ? el(
                           "li",

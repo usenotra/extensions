@@ -98,13 +98,13 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   if (robotsResult.rule) {
     const { rule } = robotsResult;
     reasons.push(
-      `robots.txt line ${rule.line}: ${rule.allow ? "Allow" : "Disallow"}: ${rule.path} (group “${robotsResult.agent}”)`,
+      `robots.txt line ${rule.line}: \`${rule.allow ? "Allow" : "Disallow"}: ${rule.path}\` in the \`User-agent: ${robotsResult.agent}\` group.`,
     );
   } else if (robots) {
     reasons.push(
       robotsResult.agent
-        ? `No rule matches this URL in the “${robotsResult.agent}” group.`
-        : "robots.txt has no group for this crawler or for *.",
+        ? `No rule matches this URL in the \`User-agent: ${robotsResult.agent}\` group.`
+        : "robots.txt has no group for this crawler or for `User-agent: *`.",
     );
   } else {
     reasons.push(robotsInfo.detail);
