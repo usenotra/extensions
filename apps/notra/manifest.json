@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Notra: Crawler Access",
+  "name": "Notra - AEO / AI SEO Tool",
   "version": "0.1.0",
-  "description": "See which search and AI crawlers can reach the page you're on, and the content they get without JavaScript. Runs fully in your browser.",
+  "description": "See which search engines and AI crawlers can reach the page you're on, and what blocks them.",
   "permissions": ["activeTab", "scripting", "declarativeNetRequestWithHostAccess", "storage"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "action": {

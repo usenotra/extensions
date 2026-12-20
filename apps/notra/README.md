@@ -1,4 +1,4 @@
-# Notra: Crawler Access
+# Notra - AEO / AI SEO Tool
 
 Click the extension on any page to see which search engines and AI crawlers can reach it, and what they read when they get there. Everything runs in your browser: the extension talks only to the site you're on.
 
