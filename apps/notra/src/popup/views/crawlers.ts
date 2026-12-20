@@ -60,7 +60,6 @@ const crawlerTable = (
                       "span",
                       { className: "name" },
                       el("span", { className: "name-text" }, crawler.name),
-                      crawler.tokenOnly ? el("span", { className: "tag" }, "token") : null,
                     ),
                     el("span", { className: "sub" }, crawler.operator),
                   ),
