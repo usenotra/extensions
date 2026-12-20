@@ -51,6 +51,7 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
 
   let level: Level = "ok";
   let label = crawler.tokenOnly ? "Training allowed" : "Can crawl";
+  let lessContent = false;
 
   if (!robotsResult.allowed) {
     level = "block";
@@ -94,6 +95,7 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     ) {
       level = "warn";
       label = "Gets less content";
+      lessContent = true;
     }
   }
 
@@ -140,6 +142,15 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     );
   } else if (probe) {
     reasons.push(`Live request failed: ${probe.error}`);
+  }
+  if (lessContent && probe?.ok && baseline?.ok) {
+    const share = Math.round((probe.textLength / baseline.textLength) * 100);
+    reasons.push(
+      `With this crawler's user agent the page had ${probe.textLength.toLocaleString("en-US")} characters of text, ${share}% of the ${baseline.textLength.toLocaleString("en-US")} a normal browser request got. The server or its CDN sends this crawler a smaller page, often a bot-protection, consent or "unsupported browser" page.`,
+    );
+    if (probe.title && probe.title !== baseline.title) {
+      reasons.push(`Page title it got: "${probe.title}" (normal: "${baseline.title}").`);
+    }
   }
   if (crawler.note) {
     reasons.push(crawler.note);
