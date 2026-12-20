@@ -648,12 +648,10 @@ h2 {
   color: var(--ok);
 }
 
-.pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+/* Group counts sit in the uppercase group header */
+.group-toggle .pill {
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .pill.warn {
@@ -827,35 +825,6 @@ h2 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.group-count {
-  padding: 0 6px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  line-height: 16px;
-}
-
-.group-count.ok {
-  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
-  background: var(--ok-bg);
-  color: var(--ok);
-}
-
-.group-count.warn {
-  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
-  background: var(--warn-bg);
-  color: var(--warn);
-}
-
-.group-count.block {
-  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
-  background: var(--danger-bg);
-  color: var(--danger);
 }
 
 .source-link {

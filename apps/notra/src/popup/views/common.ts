@@ -4,8 +4,9 @@ import { el, type Child } from "../dom.ts";
 
 export const levelOrder: Record<Level, number> = { block: 0, warn: 1, ok: 2 };
 
-export const pill = (level: Level | "muted", label: string) =>
-  el("span", { className: `pill ${level === "ok" ? "" : level}` }, label);
+/** Status badge: crawler verdicts, file states and group counts all use it. */
+export const pill = (level: Level | "muted", label: string, title?: string) =>
+  el("span", { className: `pill ${level === "ok" ? "" : level}`, title }, label);
 
 export const meterLevel = (ratio: number): Level =>
   ratio >= 0.8 ? "ok" : ratio >= 0.4 ? "warn" : "block";

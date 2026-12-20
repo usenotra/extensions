@@ -180,15 +180,12 @@ const categoryGroup = (
         },
         svg(icons.chevron),
         el("span", { className: "group-name" }, label),
-        el(
-          "span",
-          {
-            className: `group-count ${level}`,
-            title: blocked
-              ? `${blocked} of ${sorted.length} blocked`
-              : `All ${sorted.length} can reach this page`,
-          },
+        pill(
+          level,
           String(sorted.length),
+          blocked
+            ? `${blocked} of ${sorted.length} blocked`
+            : `All ${sorted.length} can reach this page`,
         ),
       ),
     ),
