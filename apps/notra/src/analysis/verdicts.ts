@@ -3,8 +3,8 @@ import type { DirectiveScopes } from "../types/directives.ts";
 import type { PageData, ProbeResult } from "../types/page.ts";
 import type { Verdict } from "../types/report.ts";
 import type { ParsedRobots, RobotsCheck, RobotsState } from "../types/robots.ts";
-import { directivesFor, hasNoindex, snippetLimit } from "../utils/directives.ts";
-import { formatBytes } from "../utils/format.ts";
+import { directivesFor, hasNoindex, parseXRobotsTag, snippetLimit } from "../utils/directives.ts";
+import { codeSpan, formatBytes } from "../utils/format.ts";
 import { isChallenge } from "../utils/probe.ts";
 import { checkRobots } from "../utils/robots.ts";
 
@@ -27,13 +27,25 @@ const snippetCategories: ReadonlySet<Crawler["category"]> = new Set([
 /** Decides what one crawler gets on this URL, and why. */
 export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   const { data, robots, robotsInfo, probes } = input;
-  const rawOk = data.raw.ok && data.raw.status < 400;
+  const probe = probes.get(crawler.id) ?? null;
+  const baseline = probes.get("baseline");
+  // This crawler's own live request beats the cookie-less browser fetch: a site can turn the
+  // browser away and still serve the crawler.
+  const probeOk = Boolean(probe?.ok && probe.status < 400 && !isChallenge(probe));
+  const rawOk = probeOk || (data.raw.ok && data.raw.status < 400);
   const robotsResult: RobotsCheck = robots
     ? checkRobots(robots, crawler.tokens, data.url, crawler)
-    : { allowed: !robotsInfo.disallowAll, agent: null, rule: null };
+    : {
+        allowed:
+          !robotsInfo.disallowAll && !robotsInfo.disallowOperators?.includes(crawler.operator),
+        agent: null,
+        rule: null,
+      };
   const directives = [
     ...directivesFor(input.metaScopes, crawler.tokens),
     ...directivesFor(input.headerScopes, crawler.tokens),
+    // X-Robots-Tag can differ per user agent, so the live request's header counts too.
+    ...(probe?.ok ? directivesFor(parseXRobotsTag(probe.xRobotsTag), crawler.tokens) : []),
   ];
   const noindex = hasNoindex(directives);
   const jsNoindex =
@@ -46,8 +58,6 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   const aiOptOut = (noai || noimageai) && crawler.category === "ai-training";
   const snippet = snippetLimit(directives);
   const showsSnippets = snippetCategories.has(crawler.category);
-  const probe = probes.get(crawler.id) ?? null;
-  const baseline = probes.get("baseline");
 
   let level: Level = "ok";
   let label = crawler.tokenOnly ? "Training allowed" : "Can crawl";
@@ -103,12 +113,12 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   if (robotsResult.rule) {
     const { rule } = robotsResult;
     reasons.push(
-      `robots.txt line ${rule.line}: \`${rule.allow ? "Allow" : "Disallow"}: ${rule.path}\` in the \`User-agent: ${robotsResult.agent}\` group.`,
+      `robots.txt line ${rule.line}: ${codeSpan(`${rule.allow ? "Allow" : "Disallow"}: ${rule.path}`)} in the ${codeSpan(`User-agent: ${robotsResult.agent}`)} group.`,
     );
   } else if (robots) {
     reasons.push(
       robotsResult.agent
-        ? `No rule matches this URL in the \`User-agent: ${robotsResult.agent}\` group.`
+        ? `No rule matches this URL in the ${codeSpan(`User-agent: ${robotsResult.agent}`)} group.`
         : "robots.txt has no group for this crawler or for `User-agent: *`.",
     );
   } else {

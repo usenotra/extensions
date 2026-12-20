@@ -4,6 +4,14 @@ import { looksLikeHtml } from "../utils/html.ts";
 
 /** How crawlers treat this robots.txt response, per RFC 9309. */
 export const robotsState = (response: FetchResult): RobotsState => {
+  if (!response.ok && response.redirectsAway) {
+    return {
+      kind: "elsewhere",
+      label: "Redirects to another site",
+      detail:
+        "/robots.txt redirects to another site, which the extension can't read from this page. Crawlers follow the redirect and use the rules there.",
+    };
+  }
   if (!response.ok) {
     return {
       kind: "unreachable",
@@ -13,7 +21,16 @@ export const robotsState = (response: FetchResult): RobotsState => {
     };
   }
   const { status } = response;
-  if (status === 429 || status >= 500) {
+  if (status === 429) {
+    return {
+      kind: "rate-limited",
+      label: "Rate limited (429)",
+      detail:
+        "RFC 9309 treats a 429 like a missing robots.txt, so most crawlers may crawl everything. Google treats it like a server error and stops crawling until it recovers.",
+      disallowOperators: ["Google"],
+    };
+  }
+  if (status >= 500) {
     return {
       kind: "error",
       label: `Server error ${status}`,
@@ -24,7 +41,7 @@ export const robotsState = (response: FetchResult): RobotsState => {
   if (status >= 400) {
     return {
       kind: "missing",
-      label: `Not found (${status})`,
+      label: `No robots.txt (${status})`,
       detail: "Without a robots.txt, every crawler may crawl every URL.",
       allowAll: true,
     };

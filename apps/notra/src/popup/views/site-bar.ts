@@ -16,7 +16,8 @@ const globe = () => svg(icons.globe, "site-favicon");
 export const renderSiteBar = (bar: HTMLElement, tab: chrome.tabs.Tab) => {
   const url = new URL(tab.url!);
   let favicon: Element = globe();
-  if (tab.favIconUrl?.startsWith("http")) {
+  // Only a favicon on the same site loads, so the popup doesn't contact anyone else.
+  if (tab.favIconUrl && new URL(tab.favIconUrl, url).origin === url.origin) {
     const image = el("img", { className: "site-favicon", src: tab.favIconUrl, alt: "" });
     image.addEventListener("error", () => image.replaceWith(globe()), { once: true });
     favicon = image;

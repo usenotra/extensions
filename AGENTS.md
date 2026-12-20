@@ -19,4 +19,5 @@ repository. If you need more detail on an API or pattern the guide doesn't
 cover, search through the source code in `node_modules/effect/src`.
 
 `pnpm install` adds the Effect agent skill to `.claude/skills/effect-ts`
-(`scripts/setup-skills.mjs`). It's skipped in CI.
+(`scripts/setup-skills.mjs`, pinned to one commit of `Effect-TS/skills`). It's
+skipped in CI.

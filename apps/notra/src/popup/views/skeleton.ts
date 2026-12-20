@@ -42,7 +42,6 @@ export const skeleton = () =>
   el(
     "section",
     { className: "skeleton", "aria-busy": "true" },
-    el("p", { className: "visually-hidden", role: "status" }, "Checking this page…"),
     frame(el("div", { className: "stats" }, tile(), tile())),
     el("div", { className: "probe" }, el("span", { className: "sk sk-button" })),
     head("34%"),

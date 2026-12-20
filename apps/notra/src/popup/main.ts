@@ -34,6 +34,7 @@ const state: PopupState = {
   data: null,
   liveTest: null,
   report: null,
+  checkedAt: null,
   expanded: new Set(),
   collapsed: loadCollapsed(),
   testing: false,
@@ -70,8 +71,11 @@ const showMessage = (text: string) => {
 // its replacement afterwards. A control that was disabled (the live test button while it runs)
 // leaves focus on the body; it gets focus back once it's enabled again.
 let focusKey: string | null = null;
-main.addEventListener("focusin", (event) => {
-  focusKey = (event.target as Element).closest<HTMLElement>("[data-focus]")?.dataset.focus ?? null;
+document.addEventListener("focusin", (event) => {
+  const target = event.target as Element;
+  focusKey = main.contains(target)
+    ? (target.closest<HTMLElement>("[data-focus]")?.dataset.focus ?? null)
+    : null;
 });
 
 const render = () => {
@@ -100,7 +104,11 @@ const toggleIn = <T>(set: Set<T>, value: T) => {
 const saveResult = () =>
   state.report && state.tab?.url
     ? ReportCache.use((cache) =>
-        cache.set(state.tab!.url!, { report: state.report!, liveTest: state.liveTest }),
+        cache.set(state.tab!.url!, {
+          report: state.report!,
+          liveTest: state.liveTest,
+          at: state.checkedAt ?? Date.now(),
+        }),
       )
     : Effect.void;
 
@@ -115,8 +123,13 @@ const scan = () =>
       } else {
         copyButton.disabled = true;
         main.replaceChildren(skeleton());
+        // The persistent live region announces it; one created with the skeleton may not be.
+        status.textContent = "Checking this page…";
       }
       const outcome = yield* Effect.result(scanTab(tab.id!));
+      if (!hadReport) {
+        status.textContent = "";
+      }
       rescanButton.disabled = false;
       setRefreshing(false);
       if (outcome._tag === "Failure") {
@@ -132,6 +145,7 @@ const scan = () =>
       }
       state.data = outcome.success;
       state.report = analyze(state.data, state.liveTest);
+      state.checkedAt = Date.now();
       render();
       copyButton.disabled = false;
       yield* saveResult();
@@ -199,7 +213,9 @@ const actions: PopupActions = {
         }
         state.askAccess = false;
         state.liveTest = outcome.success;
-        state.report = analyze(data, state.liveTest);
+        // A rescan may have finished during the test; its data is the newer.
+        state.report = analyze(state.data ?? data, state.liveTest);
+        state.checkedAt = Date.now();
         render();
         const blocked = state.report.verdicts.filter(
           (verdict) => verdict.probe && verdict.level === "block" && verdict.robots.allowed,
@@ -218,7 +234,10 @@ const actions: PopupActions = {
 rescanButton.addEventListener("click", () => void scan());
 copyButton.addEventListener("click", () => {
   if (state.report) {
-    actions.copy(reportText(state.report), "Copied the report as Markdown.");
+    actions.copy(
+      reportText(state.report, state.checkedAt ?? Date.now()),
+      "Copied the report as Markdown.",
+    );
   }
 });
 
@@ -235,6 +254,7 @@ const init = Effect.gen(function* () {
   if (Option.isSome(cached)) {
     state.report = cached.value.report;
     state.liveTest = cached.value.liveTest;
+    state.checkedAt = cached.value.at;
     copyButton.disabled = false;
     render();
   }

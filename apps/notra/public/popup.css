@@ -167,6 +167,11 @@ a {
   text-decoration: none;
 }
 
+.source-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 a:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -307,9 +312,10 @@ a.button:hover {
   outline-offset: 1px;
 }
 
+/* A transparent outline shows up in forced-colors mode, which drops the ring below. */
 .button.ghost:focus-visible,
 .group-toggle:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
 }
@@ -583,7 +589,7 @@ td.tools {
 }
 
 .row-toggle:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 .crawler-row:has(.row-toggle:focus-visible) td {

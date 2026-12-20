@@ -14,11 +14,17 @@ export const jsonLdTypes = (doc: Document): { types: string[]; invalid: number }
     if (!Predicate.isObject(node)) {
       return;
     }
-    const type = (node as Record<string, unknown>)["@type"];
+    const record = node as Record<string, unknown>;
+    const type = record["@type"];
     for (const value of Array.isArray(type) ? type : type === undefined ? [] : [type]) {
       types.add(String(value));
     }
-    visit((node as Record<string, unknown>)["@graph"]);
+    // Nested nodes (an Article's author, a Product's offers) declare types too.
+    for (const [key, value] of Object.entries(record)) {
+      if (key !== "@context" && key !== "@type") {
+        visit(value);
+      }
+    }
   };
   let invalid = 0;
   for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {

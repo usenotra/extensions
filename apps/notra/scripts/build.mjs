@@ -1,10 +1,10 @@
-import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { watch } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import * as esbuild from "esbuild";
+import { zipSync } from "fflate";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -13,6 +13,23 @@ const geistMonoDir = dirname(require.resolve("@fontsource-variable/geist-mono/pa
 const geistMono = join(geistMonoDir, "files", "geist-mono-latin-wght-normal.woff2");
 const geistMonoLicense = join(geistMonoDir, "LICENSE");
 const dist = join(root, "dist");
+
+// Zips a directory with paths relative to it, in JavaScript so the build needs no zip binary.
+const zipDir = async (dir, file) => {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  const files = {};
+  for (const entry of entries.filter((item) => item.isFile())) {
+    const path = join(entry.parentPath, entry.name);
+    files[
+      path
+        .slice(dir.length + 1)
+        .split(/[\\/]/)
+        .join("/")
+    ] = await readFile(path);
+  }
+  await writeFile(file, zipSync(files, { level: 9 }));
+};
+
 const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
 
@@ -70,9 +87,7 @@ const build = async ({ zip }) => {
       `${JSON.stringify(manifestFor(manifest, target, pkg.version), null, 2)}\n`,
     );
     if (zip) {
-      execFileSync("zip", ["-qr", join(dist, `${pkg.name}-${target}-${pkg.version}.zip`), "."], {
-        cwd: out,
-      });
+      await zipDir(out, join(dist, `${pkg.name}-${target}-${pkg.version}.zip`));
     }
   }
   console.log(`Built ${targets.join(" + ")} into ${dist}`);

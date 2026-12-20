@@ -7,6 +7,8 @@ export interface PopupState {
   data: PageData | null;
   liveTest: LiveTest | null;
   report: Report | null;
+  /** When the shown report was made; older than now for a cached one. */
+  checkedAt: number | null;
   expanded: Set<string>;
   collapsed: Set<CategoryId>;
   testing: boolean;

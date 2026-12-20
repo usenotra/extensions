@@ -13,7 +13,13 @@ export type FetchResult =
       readonly truncated: boolean;
       readonly ms: number;
     }
-  | { readonly ok: false; readonly error: string; readonly url: string };
+  | {
+      readonly ok: false;
+      readonly error: string;
+      readonly url: string;
+      /** The URL redirects to another origin, which the page can't read. */
+      readonly redirectsAway?: boolean;
+    };
 
 export interface RenderedPage {
   readonly title: string;

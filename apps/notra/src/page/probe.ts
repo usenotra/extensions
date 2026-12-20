@@ -1,4 +1,4 @@
-import { probeConcurrency } from "../constants/limits.ts";
+import { probeConcurrency, requestTimeoutMs } from "../constants/limits.ts";
 import type { ProbeOptions, ProbeRequest, ProbeResult } from "../types/page.ts";
 
 const stripText = (html: string): string =>
@@ -20,6 +20,7 @@ const probe = async (
       credentials: "omit",
       cache: "no-store",
       redirect: "follow",
+      signal: AbortSignal.timeout(requestTimeoutMs),
     });
     const reader = response.body?.getReader();
     const decoder = new TextDecoder();
@@ -32,11 +33,15 @@ const probe = async (
           break;
         }
         bytes += value.byteLength;
-        if (html.length < limit) {
-          html += decoder.decode(value, { stream: true });
+        html += decoder.decode(value, { stream: true });
+        // The verdict only needs the start of the page, so stop downloading once that's in.
+        if (html.length >= limit) {
+          await reader.cancel().catch(() => {});
+          break;
         }
       }
     }
+    const declared = Number(response.headers.get("content-length"));
     const finalUrl = new URL(response.url);
     finalUrl.searchParams.delete(probeParam);
     return {
@@ -45,7 +50,7 @@ const probe = async (
       status: response.status,
       url: finalUrl.href,
       redirected: response.redirected,
-      bytes,
+      bytes: declared > bytes ? declared : bytes,
       textLength: stripText(html).length,
       title: html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "",
       head: html.slice(0, 3000),

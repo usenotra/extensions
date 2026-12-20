@@ -35,7 +35,14 @@ export interface RobotsCheck {
   readonly rule: RobotsRule | null;
 }
 
-export type RobotsStateKind = "ok" | "unreachable" | "error" | "missing" | "html";
+export type RobotsStateKind =
+  | "ok"
+  | "unreachable"
+  | "elsewhere"
+  | "error"
+  | "rate-limited"
+  | "missing"
+  | "html";
 
 export interface RobotsState {
   readonly kind: RobotsStateKind;
@@ -43,4 +50,6 @@ export interface RobotsState {
   readonly detail: string;
   readonly disallowAll?: boolean;
   readonly allowAll?: boolean;
+  /** Operators that stop crawling on this response although the standard doesn't. */
+  readonly disallowOperators?: readonly string[];
 }

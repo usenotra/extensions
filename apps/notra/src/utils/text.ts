@@ -54,14 +54,21 @@ export const extractText = (root: Element | null | undefined, extraSelector = ""
     .join("\n");
 };
 
-/** Share of `rendered`'s vocabulary (words over 2 letters) that also appears in `raw`. */
+// Chinese, Japanese and Korean words are mostly one or two characters, so the length rule that
+// skips "a", "of" and "to" only applies to other scripts.
+const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+/** Share of `rendered`'s vocabulary (words over 2 letters, any CJK word) that also appears in `raw`. */
 export const vocabularyCoverage = (raw: readonly string[], rendered: readonly string[]): number => {
   const vocabulary = (list: readonly string[]) =>
-    new Set(list.map((word) => word.toLowerCase()).filter((word) => word.length > 2));
+    new Set(
+      list.map((word) => word.toLowerCase()).filter((word) => word.length > 2 || cjk.test(word)),
+    );
   const renderedVocab = vocabulary(rendered);
   const rawVocab = vocabulary(raw);
+  // With no visible words there's nothing the HTML could be missing.
   if (!renderedVocab.size) {
-    return rawVocab.size ? 1 : 0;
+    return 1;
   }
   let shared = 0;
   for (const word of renderedVocab) {

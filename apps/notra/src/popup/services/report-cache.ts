@@ -28,22 +28,24 @@ export class ReportCache extends Context.Service<
   ReportCache,
   {
     get(url: string): Effect.Effect<Option.Option<CachedReport>>;
-    set(url: string, entry: Omit<CachedReport, "at">): Effect.Effect<void>;
+    set(url: string, entry: CachedReport): Effect.Effect<void>;
   }
 >()("notra/popup/services/ReportCache") {
   static readonly layer = Layer.effect(ReportCache)(
     Effect.gen(function* () {
       const browser = yield* Browser;
 
-      const readAll = browser.readStorage(cacheKey).pipe(
-        Effect.map((value): Record<string, unknown> =>
-          Predicate.isObject(value) ? { ...value } : {},
-        ),
-        Effect.orElseSucceed((): Record<string, unknown> => ({})),
-      );
+      const readAll = browser
+        .readStorage(cacheKey)
+        .pipe(
+          Effect.map((value): Record<string, unknown> =>
+            Predicate.isObject(value) ? { ...value } : {},
+          ),
+        );
 
       const get = Effect.fn("ReportCache.get")(function* (url: string) {
-        const entry = (yield* readAll)[cacheId(url)];
+        const all = yield* readAll.pipe(Effect.orElseSucceed((): Record<string, unknown> => ({})));
+        const entry = all[cacheId(url)];
         return isEntry(entry)
           ? Option.some<CachedReport>({
               report: entry.report,
@@ -54,15 +56,21 @@ export class ReportCache extends Context.Service<
       });
 
       const set = Effect.fn("ReportCache.set")(
-        function* (url: string, { report, liveTest }: Omit<CachedReport, "at">) {
+        function* (url: string, { report, liveTest, at }: CachedReport) {
+          // A failed read skips the write, so it can't replace every other cached report.
           const all = yield* readAll;
+          const { text } = report.content;
           all[cacheId(url)] = {
             version: cacheVersion,
-            at: Date.now(),
+            at,
             liveTest,
             report: {
               ...report,
-              content: { ...report.content, text: report.content.text.slice(0, cachedTextLimit) },
+              content: {
+                ...report.content,
+                text: text.slice(0, cachedTextLimit),
+                textTruncated: report.content.textTruncated || text.length > cachedTextLimit,
+              },
             },
           } satisfies Entry;
           const newest = Object.entries(all)

@@ -1,4 +1,5 @@
 import { Context, Effect, Layer } from "effect";
+import { probeRuleBase } from "../../constants/limits.ts";
 import type { PageMethod } from "../../types/popup.ts";
 import type { PageApi } from "../../types/page.ts";
 import { PermissionDenied, RulesError, ScriptError, StorageError } from "../errors.ts";
@@ -26,7 +27,8 @@ export class Browser extends Context.Service<
       options: Parameters<PageApi[M]>[0],
     ): Effect.Effect<Awaited<ReturnType<PageApi[M]>>, ScriptError>;
     requestHostAccess(origin: string): Effect.Effect<void, PermissionDenied>;
-    replaceSessionRules(rules: DnrRule[]): Effect.Effect<void, RulesError>;
+    /** Adds session rules under IDs no other rule uses, so tests in other tabs keep theirs. */
+    addSessionRules(rules: Omit<DnrRule, "id">[]): Effect.Effect<number[], RulesError>;
     removeSessionRules(ids: number[]): Effect.Effect<void, RulesError>;
     /** Session rule IDs that matched requests in the tab since `since`, or null if unknown. */
     matchedSessionRules(tabId: number, since: number): Effect.Effect<Set<number> | null>;
@@ -69,14 +71,22 @@ export class Browser extends Context.Service<
           ),
         ),
 
-      replaceSessionRules: (rules) =>
+      addSessionRules: (rules) =>
         Effect.tryPromise({
           try: async () => {
-            const existing = await api.declarativeNetRequest.getSessionRules();
+            const used = new Set(
+              (await api.declarativeNetRequest.getSessionRules()).map((rule) => rule.id),
+            );
+            const ids: number[] = [];
+            for (let id = probeRuleBase; ids.length < rules.length; id += 1) {
+              if (!used.has(id)) {
+                ids.push(id);
+              }
+            }
             await api.declarativeNetRequest.updateSessionRules({
-              removeRuleIds: existing.map((rule) => rule.id),
-              addRules: rules,
+              addRules: rules.map((rule, index) => ({ ...rule, id: ids[index]! })),
             });
+            return ids;
           },
           catch: (cause) => new RulesError({ cause }),
         }),

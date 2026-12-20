@@ -6,7 +6,6 @@ import {
   maxHtmlBytes,
   maxRobotsBytes,
   probeParam,
-  probeRuleBase,
   probeTextLimit,
   scanTimeout,
 } from "../constants/limits.ts";
@@ -14,15 +13,33 @@ import type { LiveTest, PageData } from "../types/page.ts";
 import { HeadersNotApplied } from "./errors.ts";
 import { Browser } from "./services/browser.ts";
 
+// Client hints would tell the site the real browser and platform next to the crawler's user
+// agent. These are the ones a site can ask for with Accept-CH.
+const clientHints = [
+  "sec-ch-ua",
+  "sec-ch-ua-mobile",
+  "sec-ch-ua-platform",
+  "sec-ch-ua-arch",
+  "sec-ch-ua-bitness",
+  "sec-ch-ua-form-factors",
+  "sec-ch-ua-full-version",
+  "sec-ch-ua-full-version-list",
+  "sec-ch-ua-model",
+  "sec-ch-ua-platform-version",
+  "sec-ch-ua-wow64",
+];
+
 /** Runs the page script in the tab and returns what a crawler would see there. */
 export const scanTab = Effect.fn("scanTab")(function* (tabId: number) {
   const browser = yield* Browser;
   return yield* browser.callPage(tabId, "collectPage", { maxHtmlBytes, maxRobotsBytes, blockTags });
 }, Effect.timeout(scanTimeout));
 
+// The rules match the parameter at the end of the URL, so an existing one is moved there.
 const probeUrl = (url: string, id: string) => {
   const target = new URL(url);
-  target.searchParams.set(probeParam, id);
+  target.searchParams.delete(probeParam);
+  target.searchParams.append(probeParam, id);
   return target.href;
 };
 
@@ -47,17 +64,14 @@ export const runLiveTest = Effect.fn("runLiveTest")(
     const startedAt = Date.now();
 
     const probing = crawlers.filter((crawler) => crawler.ua);
-    const rules = probing.map((crawler, index) => ({
-      id: probeRuleBase + index,
+    const rules = probing.map((crawler) => ({
       priority: 1,
       action: {
         type: "modifyHeaders" as chrome.declarativeNetRequest.RuleActionType,
         requestHeaders: [
           { header: "user-agent", operation: "set", value: crawler.ua! },
           { header: "accept", operation: "set", value: acceptHtml },
-          { header: "sec-ch-ua", operation: "remove" },
-          { header: "sec-ch-ua-mobile", operation: "remove" },
-          { header: "sec-ch-ua-platform", operation: "remove" },
+          ...clientHints.map((header) => ({ header, operation: "remove" })),
         ] as chrome.declarativeNetRequest.ModifyHeaderInfo[],
       },
       condition: {
@@ -67,8 +81,8 @@ export const runLiveTest = Effect.fn("runLiveTest")(
       },
     }));
 
-    yield* Effect.acquireRelease(browser.replaceSessionRules(rules), () =>
-      browser.removeSessionRules(rules.map((rule) => rule.id)).pipe(Effect.ignore),
+    const ruleIds = yield* Effect.acquireRelease(browser.addSessionRules(rules), (ids) =>
+      browser.removeSessionRules(ids).pipe(Effect.ignore),
     );
 
     const results = yield* browser.callPage(tabId, "probeCrawlers", {
@@ -87,7 +101,7 @@ export const runLiveTest = Effect.fn("runLiveTest")(
     if (
       matched &&
       answered.length &&
-      !answered.some((crawler) => matched.has(probeRuleBase + probing.indexOf(crawler)))
+      !answered.some((crawler) => matched.has(ruleIds[probing.indexOf(crawler)]!))
     ) {
       return yield* new HeadersNotApplied({ origin: data.origin });
     }

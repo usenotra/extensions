@@ -146,10 +146,18 @@ const accessCallout = (report: Report) => {
   const { content } = report;
   const { robots } = report.signals;
   if (!content.rawOk) {
+    // Only a 401 or 403 points at the missing session; other failures get a neutral headline.
+    const needsSession = content.status === 401 || content.status === 403;
     return el(
       "p",
       { className: "callout block" },
-      el("strong", {}, "This page doesn't load without your session. "),
+      el(
+        "strong",
+        {},
+        needsSession
+          ? "This page doesn't load without your session. "
+          : "Crawlers can't load this page. ",
+      ),
       content.error
         ? `Fetching it failed: ${content.error}.`
         : `Without cookies the server answers ${content.status}, so crawlers can't read it.`,

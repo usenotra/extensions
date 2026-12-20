@@ -47,8 +47,33 @@ export const svg = (markup: string, className = ""): Element => {
 export const newTabHint = () =>
   el("span", { className: "visually-hidden" }, " (opens in a new tab)");
 
-/** Text with `backtick` spans rendered as inline code, as verdict reasons write robots.txt lines. */
-export const withCode = (text: string): (string | HTMLElement)[] =>
-  text.split("`").map((part, index) => (index % 2 ? el("code", {}, part) : part));
+/**
+ * Text with Markdown code spans rendered as inline code, as verdict reasons write robots.txt
+ * lines. Like Markdown, a span closes only at a backtick run as long as the one that opened it,
+ * and a run with no partner stays plain text.
+ */
+export const withCode = (text: string): (string | HTMLElement)[] => {
+  const out: (string | HTMLElement)[] = [];
+  const opener = /`+/g;
+  let plainFrom = 0;
+  for (let open = opener.exec(text); open; open = opener.exec(text)) {
+    const fence = open[0];
+    const closer = new RegExp(`(?<!\`)${fence}(?!\`)`, "g");
+    closer.lastIndex = open.index + fence.length;
+    const close = closer.exec(text);
+    if (!close) {
+      continue;
+    }
+    let code = text.slice(open.index + fence.length, close.index);
+    if (code.length > 2 && code.startsWith(" ") && code.endsWith(" ") && code.trim()) {
+      code = code.slice(1, -1);
+    }
+    out.push(text.slice(plainFrom, open.index), el("code", {}, code));
+    plainFrom = close.index + fence.length;
+    opener.lastIndex = plainFrom;
+  }
+  out.push(text.slice(plainFrom));
+  return out.filter((part) => part !== "");
+};
 
 export type { Child };

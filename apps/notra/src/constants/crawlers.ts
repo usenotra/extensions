@@ -119,9 +119,9 @@ export const crawlers: readonly Crawler[] = [
     name: "Shap-User",
     operator: "Parallel",
     category: "ai-api",
-    tokens: ["shap-user"],
+    tokens: [],
     ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Shap-User/0.1.0",
-    note: "Fetches pages when a Parallel user or API call asks for them. Parallel documents no robots.txt token for it and says it isn't for automatic crawling.",
+    note: "Fetches pages when a Parallel user or API call asks for them. Parallel documents no robots.txt token for it and says it isn't for automatic crawling, so Notra applies your * rules.",
     source: "https://parallel.ai/parallel-web-systems-bots",
   },
   {

@@ -21,6 +21,8 @@ export interface ContentReport {
   readonly truncated: boolean;
   readonly ms: number | null;
   readonly text: string;
+  /** Set on a cached report whose text was cut to fit storage. */
+  readonly textTruncated?: boolean;
   readonly rawWords: number;
   readonly renderedWords: number;
   readonly coverage: number;

@@ -48,8 +48,9 @@ export const contentReport = (data: PageData, doc: Document): ContentReport => {
     headings: doc.querySelectorAll("h1, h2, h3, h4, h5, h6").length,
     renderedHeadings: rendered.headings,
     links: anchors.length,
+    // An empty href links to the page itself.
     internalLinks: anchors.filter((a) =>
-      resolveUrl(a.getAttribute("href") ?? "", data.url).startsWith(`${data.origin}/`),
+      resolveUrl(a.getAttribute("href") || data.url, data.url).startsWith(`${data.origin}/`),
     ).length,
     renderedLinks: rendered.links,
     images: images.length,
