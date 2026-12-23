@@ -4,6 +4,7 @@ import type { McpReport } from "./mcp.ts";
 import type { PageData, ProbeResult } from "./page.ts";
 import type { AgentTool } from "./webmcp.ts";
 import type { AgentFileState } from "./checks.ts";
+import type { ContentGrade } from "./grade.ts";
 
 export interface Verdict {
   readonly crawler: Crawler;
@@ -164,6 +165,7 @@ export interface Report {
   readonly markdown: MarkdownReport;
   readonly llms: LlmsReport;
   readonly agentTools: AgentToolsReport;
+  readonly grade: ContentGrade;
   readonly robots: ParsedRobots | null;
   readonly robotsInfo: RobotsState;
 }

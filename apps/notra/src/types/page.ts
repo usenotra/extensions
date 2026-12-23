@@ -1,5 +1,6 @@
 import type { AgentFileFetch } from "./checks.ts";
 import type { MetaTag } from "./directives.ts";
+import type { ExtractedContent } from "./grade.ts";
 import type { FormTool, ModelContextScan } from "./webmcp.ts";
 
 /** One fetch made from the inspected page. */
@@ -36,6 +37,8 @@ export interface RenderedPage {
   readonly jsonLd: number;
   /** Same-origin paths in the rendered page's navigation. */
   readonly navLinks: string[];
+  /** The rendered main content as markdown, to compare with what the HTML holds. */
+  readonly content: ExtractedContent;
 }
 
 export interface PageData {

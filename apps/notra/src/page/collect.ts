@@ -7,6 +7,7 @@ import {
 import { agentFiles } from "../constants/checks.ts";
 import { markdownOnlyAccept, markdownTwinAccept } from "../constants/markdown.ts";
 import type { CollectOptions, PageData } from "../types/page.ts";
+import { extractContent } from "../utils/extract.ts";
 import { isMarkdownType, isSameOrigin, toMarkdownPath } from "../utils/markdown.ts";
 import { navPaths } from "../utils/html.ts";
 import { extractText } from "../utils/text.ts";
@@ -44,6 +45,7 @@ export const collectPage = async ({
     images: document.images.length,
     jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
     navLinks: navPaths(document, pageUrl),
+    content: extractContent(document, pageUrl),
   };
 
   // The markdown twin is the page's own <link rel="alternate" type="text/markdown"> when it points

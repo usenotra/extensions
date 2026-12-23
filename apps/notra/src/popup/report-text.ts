@@ -1,12 +1,35 @@
 import { categories } from "../constants/crawlers.ts";
 import type { Level } from "../types/crawler.ts";
 import type { Check, Report } from "../types/report.ts";
+import { severityLabels } from "../constants/grade.ts";
+import type { ContentGrade } from "../types/grade.ts";
 import { codeSpan, markdownText, plural } from "../utils/format.ts";
+import { noticeMessage, sourceLabel, ungradedMessage } from "../utils/grade-labels.ts";
 
 const checkWords: Record<Level, string> = { ok: "pass", warn: "warning", block: "fail" };
 
 const checkLine = <Id extends string>(item: Check<Id>) =>
   `- ${markdownText(item.label)}: ${item.level ? checkWords[item.level] : (item.status ?? "not tested")}, ${markdownText(item.message)}`;
+
+const gradeLines = (grade: ContentGrade): string[] => {
+  if (grade.kind !== "graded") {
+    const message = ungradedMessage(grade);
+    return message ? [`- Not graded: ${message.title} ${message.body}`] : [];
+  }
+  return [
+    `- Grade: ${grade.letter}, ${grade.score} of 100`,
+    `- Graded: ${markdownText(sourceLabel(grade.source))}, ${plural(grade.words, "word")}`,
+    ...grade.notices.map(noticeMessage).map(({ title, body }) => `- Note: ${title} ${body}`),
+    ...grade.criteria.map((row) => `- ${row.label}: ${row.score} of 100`),
+    "",
+    "### Fixes",
+    ...(grade.fixes.length ? [] : ["- None"]),
+    ...grade.fixes.map(
+      (item) =>
+        `- ${severityLabels[item.severity]}: ${markdownText(item.fix)}${item.quote ? ` Passage: "${markdownText(item.quote)}"` : ""}`,
+    ),
+  ];
+};
 
 /**
  * The report as Markdown, for pasting into an issue or a chat. `checkedAt` is when the report was
@@ -45,6 +68,9 @@ export const reportText = (report: Report, checkedAt: number): string => {
     "",
     "## Structured data",
     ...report.schemaChecks.map(checkLine),
+    "",
+    "## Content grade",
+    ...gradeLines(report.grade),
     "",
     "## Site checks",
     ...report.siteChecks.map(checkLine),

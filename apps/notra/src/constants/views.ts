@@ -3,6 +3,7 @@ export const views = [
   "crawlers",
   "signals",
   "content",
+  "grade",
   "markdown",
   "llms",
   "tools",

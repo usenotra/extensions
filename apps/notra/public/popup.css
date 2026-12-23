@@ -1283,6 +1283,103 @@ input.path-input.plain {
   margin-top: 8px;
 }
 
+/* Content grade */
+
+.grade-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 14px 14px;
+}
+
+/* The score gauge: a half circle from red to green, dimmed past the score */
+.gauge {
+  width: 196px;
+  height: auto;
+}
+
+.gauge path {
+  stroke-linecap: round;
+}
+
+.gauge-low {
+  stop-color: var(--danger);
+}
+
+.gauge-middle {
+  stop-color: var(--warning);
+}
+
+.gauge-high {
+  stop-color: var(--success);
+}
+
+.gauge-track {
+  opacity: 0.2;
+}
+
+.gauge-marker {
+  fill: #ffffff;
+  stroke: rgb(0 0 0 / 0.35);
+}
+
+/* The score sits inside the arc */
+.grade-score {
+  margin-top: -54px;
+  text-align: center;
+}
+
+.grade-score .stat-value {
+  font-size: 30px;
+}
+
+.sk-gauge {
+  width: 196px;
+  height: 98px;
+  border-radius: 98px 98px 0 0;
+}
+
+.grade-fix {
+  max-width: 0;
+  width: 100%;
+}
+
+.grade-fix-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grade-fix-head .sub {
+  margin-top: 0;
+}
+
+.grade-fix-text {
+  margin-top: 6px;
+  color: var(--foreground);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The passage a fix is about, quoted from the graded text */
+.grade-quote {
+  margin: 6px 0 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.grade-source {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 /* Empty message and footer */
 
 /* Empty states: each tab says what it checks, over faded rows of what it fills in */

@@ -116,6 +116,13 @@ const shapes: Readonly<Record<View, () => readonly HTMLElement[]>> = {
     sectionHead("36%"),
     paragraph("96%", "88%", "92%", "70%", "84%", "40%"),
   ],
+  grade: () => [
+    frame(el("div", { className: "grade-summary" }, el("span", { className: "sk sk-gauge" }))),
+    sectionHead("22%"),
+    checks("58%", "46%", "62%", "50%", "54%", "44%", "40%"),
+    sectionHead("16%"),
+    paragraph("92%", "84%", "70%", "88%", "60%"),
+  ],
   signals: () => [
     sectionHead("24%"),
     checks("62%", "48%", "56%", "52%", "44%"),
