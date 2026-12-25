@@ -26,7 +26,8 @@ export class Browser extends Context.Service<
       method: M,
       options: Parameters<PageApi[M]>[0],
     ): Effect.Effect<Awaited<ReturnType<PageApi[M]>>, ScriptError>;
-    requestHostAccess(origin: string): Effect.Effect<void, PermissionDenied>;
+    /** Asks for every origin in one prompt; resolves without one when they're already granted. */
+    requestHostAccess(...origins: string[]): Effect.Effect<void, PermissionDenied>;
     /** Adds session rules under IDs no other rule uses, so tests in other tabs keep theirs. */
     addSessionRules(rules: Omit<DnrRule, "id">[]): Effect.Effect<number[], RulesError>;
     removeSessionRules(ids: number[]): Effect.Effect<void, RulesError>;
@@ -34,6 +35,17 @@ export class Browser extends Context.Service<
     matchedSessionRules(tabId: number, since: number): Effect.Effect<Set<number> | null>;
     readStorage(key: string): Effect.Effect<unknown, StorageError>;
     writeStorage(key: string, value: unknown): Effect.Effect<void, StorageError>;
+    removeStorage(key: string): Effect.Effect<void, StorageError>;
+    /** Calls `onValue` when `key` is set in session storage while the popup is open. */
+    watchStorage(key: string, onValue: (value: unknown) => void): Effect.Effect<void>;
+    /** Synced storage entries whose keys start with `prefix`. */
+    readSynced(prefix: string): Effect.Effect<unknown[], StorageError>;
+    writeSynced(entries: Record<string, unknown>): Effect.Effect<void, StorageError>;
+    removeSynced(keys: string[]): Effect.Effect<void, StorageError>;
+    /** Reloads the tab and waits until it has loaded again, or for at most 20 seconds. */
+    reloadTab(tabId: number): Effect.Effect<void>;
+    /** A short badge on the toolbar icon for one tab; empty clears it. */
+    setBadge(tabId: number, text: string): Effect.Effect<void>;
   }
 >()("notra/popup/services/Browser") {
   static readonly layer = Layer.succeed(Browser)(
@@ -61,15 +73,17 @@ export class Browser extends Context.Service<
         }),
 
       // Must run straight from a click: the browser only shows the prompt for a user gesture.
-      requestHostAccess: (origin) =>
-        Effect.tryPromise({
-          try: () => api.permissions.request({ origins: [`${origin}/*`] }),
+      requestHostAccess: (...origins) => {
+        const origin = origins.join(", ");
+        return Effect.tryPromise({
+          try: () => api.permissions.request({ origins: origins.map((value) => `${value}/*`) }),
           catch: () => new PermissionDenied({ origin }),
         }).pipe(
           Effect.flatMap((granted) =>
             granted ? Effect.void : Effect.fail(new PermissionDenied({ origin })),
           ),
-        ),
+        );
+      },
 
       addSessionRules: (rules) =>
         Effect.tryPromise({
@@ -126,6 +140,68 @@ export class Browser extends Context.Service<
           try: () => (api.storage.session ?? api.storage.local).set({ [key]: value }),
           catch: (cause) => new StorageError({ cause }),
         }),
+
+      removeStorage: (key) =>
+        Effect.tryPromise({
+          try: () => (api.storage.session ?? api.storage.local).remove(key),
+          catch: (cause) => new StorageError({ cause }),
+        }),
+
+      // Like the Search Console extension's saved filters: one synced key per item.
+      readSynced: (prefix) =>
+        Effect.tryPromise({
+          try: async () =>
+            Object.entries(await api.storage.sync.get(null))
+              .filter(([key]) => key.startsWith(prefix))
+              .map(([, value]) => value),
+          catch: (cause) => new StorageError({ cause }),
+        }),
+
+      writeSynced: (entries) =>
+        Effect.tryPromise({
+          try: () => api.storage.sync.set(entries),
+          catch: (cause) => new StorageError({ cause }),
+        }),
+
+      removeSynced: (keys) =>
+        Effect.tryPromise({
+          try: () => api.storage.sync.remove(keys),
+          catch: (cause) => new StorageError({ cause }),
+        }),
+
+      reloadTab: (tabId) =>
+        Effect.callback<void>((resume) => {
+          const done = () => {
+            api.tabs.onUpdated.removeListener(listener);
+            resume(Effect.void);
+          };
+          const listener = (id: number, change: { status?: string }) => {
+            if (id === tabId && change.status === "complete") {
+              done();
+            }
+          };
+          api.tabs.onUpdated.addListener(listener);
+          api.tabs.reload(tabId, { bypassCache: true }).catch(done);
+          return Effect.sync(() => api.tabs.onUpdated.removeListener(listener));
+        }).pipe(Effect.timeout("20 seconds"), Effect.ignore),
+
+      setBadge: (tabId, text) =>
+        Effect.tryPromise(async () => {
+          await api.action.setBadgeText({ tabId, text });
+          if (text) {
+            await api.action.setBadgeBackgroundColor({ tabId, color: "#8B5CF6" });
+          }
+        }).pipe(Effect.ignore),
+
+      watchStorage: (key, onValue) =>
+        Effect.sync(() =>
+          api.storage.onChanged.addListener((changes, area) => {
+            const change = changes[key];
+            if (area === "session" && change?.newValue !== undefined) {
+              onValue(change.newValue);
+            }
+          }),
+        ),
     }),
   );
 }

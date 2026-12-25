@@ -6,34 +6,118 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="header-row">
-        <h1><img src="icons/icon.svg" alt="" width="22" height="22" />Notra</h1>
-        <div class="actions">
-          <button type="button" class="button ghost sm" id="copy-report" disabled>
-            Copy report
-          </button>
-          <button type="button" class="button ghost sm" id="rescan" disabled>Rescan</button>
-        </div>
+    <nav class="sidebar" aria-label="Notra">
+      <h1><img src="icons/icon.svg" alt="" width="22" height="22" />Notra</h1>
+
+      <div class="tabs" role="tablist" aria-orientation="vertical" id="tabs" hidden>
+        <span class="tab-group" id="group-discovery" aria-hidden="true">Discovery</span>
+        <button
+          type="button"
+          role="tab"
+          id="tab-crawlers"
+          aria-controls="panel-crawlers"
+          aria-describedby="group-discovery"
+          aria-selected="true"
+          tabindex="0"
+        >
+          Crawler Access
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-signals"
+          aria-controls="panel-signals"
+          aria-describedby="group-discovery"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Signals
+        </button>
+        <span class="tab-group" id="group-page" aria-hidden="true">Page</span>
+        <button
+          type="button"
+          role="tab"
+          id="tab-content"
+          aria-controls="panel-content"
+          aria-describedby="group-page"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Content
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-markdown"
+          aria-controls="panel-markdown"
+          aria-describedby="group-page"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Markdown
+        </button>
+        <span class="tab-group" id="group-agents" aria-hidden="true">Agents</span>
+        <button
+          type="button"
+          role="tab"
+          id="tab-llms"
+          aria-controls="panel-llms"
+          aria-describedby="group-agents"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          llms.txt
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-tools"
+          aria-controls="panel-tools"
+          aria-describedby="group-agents"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Agent Tools
+        </button>
+        <button
+          type="button"
+          class="tab-end"
+          role="tab"
+          id="tab-user-agent"
+          aria-controls="panel-user-agent"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          User Agent
+        </button>
       </div>
+    </nav>
 
-      <div id="site-bar" class="site-bar" hidden></div>
-    </header>
+    <div class="content">
+      <header class="topbar" id="topbar">
+        <div class="header-row">
+          <div id="site-bar" class="site-bar" hidden></div>
+          <div class="actions" id="actions">
+            <button type="button" class="button ghost sm" id="copy-report" disabled>
+              Copy report
+            </button>
+            <button type="button" class="button ghost sm" id="rescan" disabled>Rescan</button>
+          </div>
+        </div>
+      </header>
 
-    <main id="main"></main>
+      <main id="main"></main>
 
-    <footer class="site-footer">
-      <span class="copyright"
-        >© 2026
-        <a href="https://usenotra.com" target="_blank" rel="noopener"
-          >Notra, Inc.<span class="visually-hidden"> (opens in a new tab)</span></a
-        ></span
-      >
-      <span class="disclaimer"
-        >Crawler logos are trademarks of their owners. Notra isn't affiliated with or endorsed by
-        them. <a href="licenses.html">Licenses</a></span
-      >
-    </footer>
+      <footer class="site-footer">
+        <span class="copyright"
+          >© 2026
+          <a href="https://usenotra.com" target="_blank" rel="noopener"
+            >Notra, Inc.<span class="visually-hidden"> (opens in a new tab)</span></a
+          ></span
+        >
+        <a class="licenses-link" href="licenses.html">Licenses</a>
+      </footer>
+    </div>
     <p id="status" role="status"></p>
     <script src="popup.js"></script>
   </body>

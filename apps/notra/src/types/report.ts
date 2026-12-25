@@ -1,6 +1,9 @@
 import type { Crawler, Level } from "./crawler.ts";
 import type { ParsedRobots, RobotsCheck, RobotsLine, RobotsState } from "./robots.ts";
-import type { ProbeResult } from "./page.ts";
+import type { McpReport } from "./mcp.ts";
+import type { PageData, ProbeResult } from "./page.ts";
+import type { AgentTool } from "./webmcp.ts";
+import type { AgentFileState } from "./checks.ts";
 
 export interface Verdict {
   readonly crawler: Crawler;
@@ -42,7 +45,6 @@ export interface ContentReport {
   readonly images: number;
   readonly imagesMissingAlt: number;
   readonly jsonLd: { readonly types: string[]; readonly invalid: number };
-  readonly openGraph: boolean;
   readonly dataNosnippet: number;
 }
 
@@ -59,6 +61,7 @@ export interface SignalsReport {
     readonly sitemaps: string[];
     readonly schemaMaps: string[];
     readonly contentSignals: string[];
+    readonly contentUsage: string[];
     readonly unknown: RobotsLine[];
     readonly text: string;
     readonly crawlDelays: string[];
@@ -68,8 +71,85 @@ export interface SignalsReport {
   readonly sitemap: FileSignal;
   readonly tdmrep: FileSignal;
   readonly xRobotsTag: string;
+  /** The page's Content-Usage response header (IETF AI preferences). */
+  readonly contentUsageHeader: string;
   readonly metaRobots: string[];
   readonly server: string;
+}
+
+/** One row of a checklist: the markdown, llms.txt and agent tool checks all use it. */
+export interface Check<Id extends string> {
+  readonly id: Id;
+  readonly label: string;
+  /** Null when it wasn't checked, such as the agent check before a live test. */
+  readonly level: Level | null;
+  readonly message: string;
+  /** The badge of a check without a level, when "Not tested" doesn't fit. */
+  readonly status?: string;
+  /** Background for a tooltip next to the label. */
+  readonly hint?: string;
+}
+
+/** One check from Agentside's markdown-for-agents checklist. */
+export type MarkdownCheck = Check<
+  "markdown" | "accept" | "agent" | "alternate" | "canonical" | "vary" | "heading"
+>;
+
+export type LlmsCheck = Check<
+  "file" | "type" | "title" | "summary" | "links" | "markdown" | "page" | "size"
+>;
+
+export type AgentToolCheck = Check<"support" | "names" | "descriptions" | "params" | "autosubmit">;
+
+/** Checks on the page's HTML, ported from Agent Ready. */
+export type PageCheck = Check<"structure" | "links" | "nav" | "controls" | "dates">;
+
+export type SchemaCheck = Check<"json-ld" | "page-type" | "entity" | "organization" | "open-graph">;
+
+export type SiteCheck = Check<"robots-valid" | "ai-usage" | "https" | "not-found" | "soft-404">;
+
+/** WebMCP tools on the page, and the MCP server the site advertises. */
+export interface AgentToolsReport {
+  /** Whether the browser listed the page's tools (`document.modelContext`). */
+  readonly listed: boolean;
+  readonly tools: AgentTool[];
+  readonly checks: AgentToolCheck[];
+  readonly mcp: McpReport;
+  /** Agent discovery files: API catalog, A2A card, skills index and the rest. */
+  readonly files: AgentFileState[];
+}
+
+export interface LlmsFileReport {
+  readonly url: string;
+  readonly found: boolean;
+  readonly checks: LlmsCheck[];
+}
+
+/** llms.txt and llms-full.txt, checked against llmstxt.org. */
+export interface LlmsReport {
+  readonly index: LlmsFileReport & {
+    readonly title: string;
+    readonly sections: { readonly title: string; readonly links: number }[];
+  };
+  readonly full: LlmsFileReport;
+}
+
+export interface MarkdownReport {
+  /** The markdown twin that was requested. */
+  readonly url: string;
+  /** Whether the site serves markdown for this page in any way. */
+  readonly served: boolean;
+  /** The X-Markdown-Tokens header of the twin, when it sends one. */
+  readonly tokens: number | null;
+  readonly checks: MarkdownCheck[];
+}
+
+export interface MarkdownInput {
+  readonly data: PageData;
+  /** The page's heading the way Agentside reads it: the <h1> in <main> or <article>, else the first <h1>, else <title>. */
+  readonly pageHeading: string;
+  /** What each AI crawler got in the live test, or null before one ran. */
+  readonly agents: readonly { readonly name: string; readonly probe: ProbeResult }[] | null;
 }
 
 export interface Report {
@@ -77,7 +157,13 @@ export interface Report {
   readonly origin: string;
   readonly verdicts: Verdict[];
   readonly content: ContentReport;
+  readonly pageChecks: PageCheck[];
+  readonly schemaChecks: SchemaCheck[];
   readonly signals: SignalsReport;
+  readonly siteChecks: SiteCheck[];
+  readonly markdown: MarkdownReport;
+  readonly llms: LlmsReport;
+  readonly agentTools: AgentToolsReport;
   readonly robots: ParsedRobots | null;
   readonly robotsInfo: RobotsState;
 }

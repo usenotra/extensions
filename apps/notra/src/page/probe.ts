@@ -56,6 +56,7 @@ const probe = async (
       head: html.slice(0, 3000),
       mitigated: response.headers.get("cf-mitigated") ?? "",
       xRobotsTag: response.headers.get("x-robots-tag") ?? "",
+      contentType: response.headers.get("content-type") ?? "",
       ms: Math.round(performance.now() - started),
     };
   } catch (error) {

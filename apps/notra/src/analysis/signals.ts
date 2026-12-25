@@ -66,6 +66,7 @@ export const signalsReport = (
       contentSignals: wildcardSignals.length
         ? wildcardSignals
         : (robots?.groups.flatMap((g) => g.contentSignals) ?? []),
+      contentUsage: robots?.groups.flatMap((g) => g.contentUsage) ?? [],
       unknown: robots?.unknown ?? [],
       text: robots && data.robots.ok ? data.robots.text : "",
       crawlDelays:
@@ -83,6 +84,7 @@ export const signalsReport = (
         },
     tdmrep: tdmReservation(data, metas),
     xRobotsTag: headers["x-robots-tag"] ?? "",
+    contentUsageHeader: headers["content-usage"] ?? "",
     metaRobots: metas
       .filter((m) => m.name.toLowerCase() === "robots" || metaScopes[m.name.toLowerCase()])
       .map((m) => `${m.name}: ${m.content}`),

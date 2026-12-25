@@ -1,5 +1,6 @@
 import { icons } from "../../constants/icons.ts";
 import { el, svg } from "../dom.ts";
+import { attachTooltip } from "./common.ts";
 
 export const siteStatus = el("span", { className: "site-status", role: "status" });
 
@@ -25,13 +26,21 @@ export const renderSiteBar = (bar: HTMLElement, tab: chrome.tabs.Tab) => {
   const path = url.pathname + url.search;
   bar.replaceChildren(
     favicon,
+    el("span", { className: "site-label" }, el("strong", {}, url.host), path === "/" ? "" : path),
+    siteStatus,
+  );
+  // The full address in a tooltip, since the label cuts long paths off. Focusable, so keyboard
+  // users can read it too.
+  bar.classList.add("has-tooltip");
+  bar.tabIndex = 0;
+  bar.setAttribute("aria-describedby", "site-url");
+  attachTooltip(
+    bar,
     el(
       "span",
-      { className: "site-label", title: url.href },
-      el("strong", {}, url.host),
-      path === "/" ? "" : path,
+      { className: "hint-tooltip url-tooltip", role: "tooltip", id: "site-url" },
+      url.href,
     ),
-    siteStatus,
   );
   bar.hidden = false;
 };

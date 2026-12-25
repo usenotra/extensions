@@ -51,18 +51,37 @@ const redirectsAway = async (url: string): Promise<boolean> => {
   }
 };
 
+const crawlerAccept = "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8";
+
+export interface FetchOptions {
+  /** The Accept header. Defaults to what crawlers send for a page. */
+  readonly accept?: string;
+  /** Reads the body only when this returns true for the response's Content-Type. */
+  readonly readBodyIf?: (contentType: string) => boolean;
+}
+
 /** Fetches a same-origin URL the way a crawler would: no cookies, no cache, reading at most `limit` bytes. */
-export const fetchCapped = async (url: string, limit: number): Promise<FetchResult> => {
+export const fetchCapped = async (
+  url: string,
+  limit: number,
+  { accept = crawlerAccept, readBodyIf }: FetchOptions = {},
+): Promise<FetchResult> => {
   const started = performance.now();
   try {
     const response = await fetch(url, {
       credentials: "omit",
       cache: "no-store",
       redirect: "follow",
-      headers: { accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8" },
+      headers: { accept },
       signal: AbortSignal.timeout(requestTimeoutMs),
     });
-    const body = await readCapped(response, limit);
+    const skip = readBodyIf && !readBodyIf(response.headers.get("content-type") ?? "");
+    if (skip) {
+      await response.body?.cancel().catch(() => {});
+    }
+    const body = skip
+      ? { text: "", bytes: Number(response.headers.get("content-length")) || 0, truncated: false }
+      : await readCapped(response, limit);
     const headers: Record<string, string> = {};
     response.headers.forEach((value, key) => {
       headers[key] = value;
