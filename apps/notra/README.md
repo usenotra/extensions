@@ -4,12 +4,12 @@ Click the extension on any page to see which search engines and AI crawlers can 
 
 ## Crawlers
 
-The popup checks 37 crawlers and 2 robots.txt tokens in five collapsible groups:
+The popup checks 39 crawlers and 2 robots.txt tokens in five collapsible groups:
 
 | Group                 | Crawlers                                                                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Search engines        | Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot                                                                                                                                                                  |
-| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot                                                                                                                                         |
+| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot, MistralAI-Index, Meta-WebIndexer                                                                                                       |
 | AI assistants         | ChatGPT-User, ChatGPT agent, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User                                                                                                            |
 | Search and crawl APIs | ExaSearchBot and ExaUser (Exa), ShapBot and Shap-User (Parallel), FirecrawlAgent (Firecrawl), Tavily, LinkupBot and Linkup-User (Linkup), YouBot (You.com), HenkBot (Valyu), KeenableBot and Keenable-User (Keenable) |
 | AI training           | GPTBot, ClaudeBot, CCBot, AI2Bot, Meta-ExternalAgent, Amazonbot, Bytespider, cohere-ai, plus the Google-Extended and Applebot-Extended tokens                                                                         |

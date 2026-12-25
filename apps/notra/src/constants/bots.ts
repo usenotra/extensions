@@ -168,14 +168,6 @@ export const otherBots: readonly KnownBot[] = [
     source: metaCrawlers,
   },
   {
-    name: "Meta-WebIndexer",
-    operator: "Meta",
-    purpose: "ai-search",
-    tokens: ["meta-webindexer"],
-    about: "It improves search in Meta's AI products and helps them cite and link to the site.",
-    source: metaCrawlers,
-  },
-  {
     name: "Meta-ExternalAds",
     operator: "Meta",
     purpose: "ads",
@@ -211,15 +203,6 @@ export const otherBots: readonly KnownBot[] = [
     about:
       "Anthropic's crawler page doesn't list this name. The ones it documents are ClaudeBot, Claude-User and Claude-SearchBot.",
     source: anthropicCrawlers,
-  },
-  {
-    name: "MistralAI-Index",
-    operator: "Mistral",
-    purpose: "ai-search",
-    tokens: ["mistralai-index"],
-    about:
-      "It indexes pages for Mistral's search, and Mistral says the content isn't used for training.",
-    source: "https://docs.mistral.ai/robots",
   },
   {
     name: "MistralAI-Training",
