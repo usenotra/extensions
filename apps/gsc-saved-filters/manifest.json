@@ -3,6 +3,7 @@
   "name": "Search Console Saved Filters",
   "version": "1.0.0",
   "description": "Save regex filters for Google Search Console, sort them into groups and apply any of them to a property in one click.",
+  "homepage_url": "https://gscfilters.com",
   "permissions": ["storage", "activeTab", "favicon"],
   "action": {
     "default_title": "Saved filters",

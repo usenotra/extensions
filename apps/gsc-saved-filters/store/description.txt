@@ -11,4 +11,4 @@ Main features:
 - The editor warns you about lookarounds, backreferences and expressions over 4,096 characters, which Search Console's RE2 engine rejects.
 - Export and import move your filters and groups between browsers or teammates as a JSON file.
 
-Your filters stay in your browser's sync storage. The extension makes no network requests of its own and sends no data to Notra or anyone else. It is made by Notra, and you can learn more at https://usenotra.com.
+Your filters stay in your browser's sync storage. The extension makes no network requests of its own and sends no data to Notra or anyone else. It is made by Notra, and you can learn more at https://gscfilters.com.
