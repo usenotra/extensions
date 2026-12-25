@@ -1,6 +1,6 @@
 import type { Report } from "../../types/report.ts";
 import { formatBytes, plural } from "../../utils/format.ts";
-import { el, newTabHint } from "../dom.ts";
+import { el } from "../dom.ts";
 import {
   checkRow,
   checkTable,
@@ -8,7 +8,9 @@ import {
   fact,
   frame,
   infoHint,
+  openLink,
   pill,
+  sectionBar,
   sectionHead,
   statusRow,
 } from "./common.ts";
@@ -106,26 +108,14 @@ const robotsFile = (report: Report) => {
     return null;
   }
   return [
-    sectionHead("robots.txt"),
+    sectionBar(
+      sectionHead("robots.txt"),
+      openLink(`${report.origin}/robots.txt`, "Open robots.txt"),
+    ),
     el(
       "pre",
       { className: "preview", tabindex: "0", "aria-label": "robots.txt contents" },
       robots.text.slice(0, 20_000),
-    ),
-    el(
-      "div",
-      { className: "row-actions" },
-      el(
-        "a",
-        {
-          className: "button ghost sm",
-          href: `${report.origin}/robots.txt`,
-          target: "_blank",
-          rel: "noopener",
-        },
-        "Open robots.txt",
-        newTabHint(),
-      ),
     ),
   ];
 };

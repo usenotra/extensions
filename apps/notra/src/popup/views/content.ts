@@ -4,7 +4,16 @@ import type { PopupActions } from "../../types/popup.ts";
 import type { ContentReport, Report } from "../../types/report.ts";
 import { formatBytes } from "../../utils/format.ts";
 import { el } from "../dom.ts";
-import { checkRow, checkTable, fact, frame, infoHint, meterLevel, sectionHead } from "./common.ts";
+import {
+  checkRow,
+  checkTable,
+  fact,
+  frame,
+  infoHint,
+  meterLevel,
+  sectionBar,
+  sectionHead,
+} from "./common.ts";
 
 const nonRenderingAi = crawlers.filter(
   (crawler) => !crawler.rendersJs && !crawler.tokenOnly && crawler.category !== "search",
@@ -157,22 +166,11 @@ export const renderContent = (report: Report, actions: PopupActions) => {
       ),
     ),
     checkTable(report.schemaChecks.map((item) => checkRow(item))),
-    sectionHead(
-      "What crawlers read",
-      infoHint("text-hint", "About this text", "This is the page's text without JavaScript."),
-    ),
-    el(
-      "pre",
-      {
-        className: "preview",
-        tabindex: "0",
-        "aria-label": "Text a crawler reads without JavaScript",
-      },
-      c.text.slice(0, 6000) || "No text in the HTML.",
-    ),
-    el(
-      "div",
-      { className: "row-actions" },
+    sectionBar(
+      sectionHead(
+        "What crawlers read",
+        infoHint("text-hint", "About this text", "This is the page's text without JavaScript."),
+      ),
       el(
         "button",
         {
@@ -189,6 +187,15 @@ export const renderContent = (report: Report, actions: PopupActions) => {
         },
         "Copy text",
       ),
+    ),
+    el(
+      "pre",
+      {
+        className: "preview",
+        tabindex: "0",
+        "aria-label": "Text a crawler reads without JavaScript",
+      },
+      c.text.slice(0, 6000) || "No text in the HTML.",
     ),
   ];
 };

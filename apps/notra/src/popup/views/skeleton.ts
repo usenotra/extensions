@@ -133,15 +133,10 @@ const shapes: Readonly<Record<View, () => readonly HTMLElement[]>> = {
     sectionHead("24%"),
     paragraph("42%", "56%", "34%", "48%"),
   ],
-  markdown: () => [
-    sectionHead("40%"),
-    checks("62%", "48%", "70%", "44%", "56%", "52%"),
-    buttons("96px"),
-  ],
+  markdown: () => [sectionHead("40%"), checks("62%", "48%", "70%", "44%", "56%", "52%")],
   llms: () => [
     sectionHead("18%"),
     checks("54%", "40%", "62%", "48%", "58%", "36%"),
-    buttons("88px", "64px"),
     sectionHead("22%"),
     checks("46%", "60%", "38%"),
     sectionHead("26%"),

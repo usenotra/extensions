@@ -947,6 +947,29 @@ td.tools {
   font-weight: 500;
 }
 
+/* A heading with buttons at the right end of its row. The buttons are taller than the text, so the
+   margins shrink by the difference. */
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.section-bar > .section-head {
+  margin: 0;
+}
+
+.section-bar .button {
+  gap: 4px;
+}
+
+.section-bar .button svg {
+  width: 14px;
+  height: 14px;
+}
+
 .section-title {
   display: inline-flex;
   align-items: center;

@@ -179,11 +179,18 @@ export const checkRow = <Id extends string>(item: Check<Id>, message: Child = it
 export const checkTable = (rows: readonly HTMLElement[]) =>
   frame(el("table", { className: "facts" }, el("tbody", {}, rows)));
 
-/** A ghost button that opens `href` in a new tab. */
+/** A section heading with its buttons at the right end of the row. */
+export const sectionBar = (heading: HTMLElement, ...actions: readonly Child[]) =>
+  actions.some(Boolean)
+    ? el("div", { className: "section-bar" }, heading, el("div", { className: "actions" }, actions))
+    : heading;
+
+/** A ghost button that opens `href` in a new tab, with an arrow that says so. */
 export const openLink = (href: string, label: string) =>
   el(
     "a",
     { className: "button ghost sm", href, target: "_blank", rel: "noopener" },
     label,
+    svg(icons.newTab),
     newTabHint(),
   );
