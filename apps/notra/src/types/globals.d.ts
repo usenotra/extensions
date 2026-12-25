@@ -1,5 +1,4 @@
 import type { PageApi } from "./page.ts";
-import type { RobotsPageView } from "./robots-view.ts";
 
 /** A tool from WebMCP's `document.modelContext.getTools()`. Fields are unknown until decoded. */
 interface ModelContextTool {
@@ -20,8 +19,6 @@ declare global {
   var browser: typeof chrome | undefined;
   /** Set by the injected page script (page.js). */
   var __notraPage: PageApi | undefined;
-  /** Set by the robots.txt view (robots.js). */
-  var __notraRobots: RobotsPageView | undefined;
 
   interface Document {
     readonly modelContext?: ModelContext;

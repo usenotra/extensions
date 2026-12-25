@@ -1,6 +1,5 @@
 import { Context, Effect, Layer } from "effect";
 import { probeRuleBase } from "../../constants/limits.ts";
-import { robotsScriptFile, robotsStyleFile } from "../../constants/robots-view.ts";
 import type { PageMethod } from "../../types/popup.ts";
 import type { PageApi } from "../../types/page.ts";
 import { PermissionDenied, RulesError, ScriptError, StorageError } from "../errors.ts";
@@ -29,15 +28,6 @@ export class Browser extends Context.Service<
     ): Effect.Effect<Awaited<ReturnType<PageApi[M]>>, ScriptError>;
     /** Asks for every origin in one prompt; resolves without one when they're already granted. */
     requestHostAccess(...origins: string[]): Effect.Effect<void, PermissionDenied>;
-    /** Whether every origin is already granted, without asking. */
-    hasHostAccess(...origins: string[]): Effect.Effect<boolean>;
-    /** Gives the origins back; the browser keeps `activeTab` access to a clicked tab. */
-    dropHostAccess(...origins: string[]): Effect.Effect<void>;
-    /** Opens the robots.txt view in the tab. False when the page isn't a plain-text file. */
-    showRobotsView(tabId: number): Effect.Effect<boolean, ScriptError>;
-    /** Local storage stays after the browser closes. */
-    readLocal(key: string): Effect.Effect<unknown, StorageError>;
-    writeLocal(key: string, value: unknown): Effect.Effect<void, StorageError>;
     /** Adds session rules under IDs no other rule uses, so tests in other tabs keep theirs. */
     addSessionRules(rules: Omit<DnrRule, "id">[]): Effect.Effect<number[], RulesError>;
     removeSessionRules(ids: number[]): Effect.Effect<void, RulesError>;
@@ -94,43 +84,6 @@ export class Browser extends Context.Service<
           ),
         );
       },
-
-      hasHostAccess: (...origins) =>
-        Effect.tryPromise(() =>
-          api.permissions.contains({ origins: origins.map((value) => `${value}/*`) }),
-        ).pipe(Effect.orElseSucceed(() => false)),
-
-      dropHostAccess: (...origins) =>
-        Effect.tryPromise(() =>
-          api.permissions.remove({ origins: origins.map((value) => `${value}/*`) }),
-        ).pipe(Effect.ignore),
-
-      showRobotsView: (tabId) =>
-        Effect.tryPromise({
-          try: async () => {
-            const target = { tabId };
-            await api.scripting.insertCSS({ target, files: [robotsStyleFile] });
-            await api.scripting.executeScript({ target, files: [robotsScriptFile] });
-            const [shown] = await api.scripting.executeScript({
-              target,
-              func: () => globalThis.__notraRobots?.show() ?? false,
-            });
-            return shown?.result === true;
-          },
-          catch: toScriptError,
-        }),
-
-      readLocal: (key) =>
-        Effect.tryPromise({
-          try: async () => (await api.storage.local.get(key))[key],
-          catch: (cause) => new StorageError({ cause }),
-        }),
-
-      writeLocal: (key, value) =>
-        Effect.tryPromise({
-          try: () => api.storage.local.set({ [key]: value }),
-          catch: (cause) => new StorageError({ cause }),
-        }),
 
       addSessionRules: (rules) =>
         Effect.tryPromise({

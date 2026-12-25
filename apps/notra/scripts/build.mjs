@@ -34,7 +34,7 @@ const targets = ["chrome", "firefox"];
 const watching = process.argv.includes("--watch");
 
 // popup.js runs in the popup; page.js is injected into the inspected tab on demand;
-// robots.js explains robots.txt files, once turned on or for one page from the popup;
+// robots.js explains the bots on robots.txt files, where the browser runs it by itself;
 // background.js opens the getting-started page after install and adds the link context menu.
 const entryPoints = {
   popup: join(root, "src/popup/main.ts"),

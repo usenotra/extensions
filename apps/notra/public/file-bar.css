@@ -1,0 +1,26 @@
+/* The checkbox bar above robots.txt files. Like the one Chrome shows above JSON, it spans the page
+   and scrolls away with it. */
+.notra-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  /* Reaches the window's edges through the body's default margin */
+  margin: -8px -8px 8px;
+  padding: 6px 8px;
+  font:
+    400 13px/1.45 system-ui,
+    sans-serif;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.notra-bar label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.notra-bar input {
+  margin: 0;
+  accent-color: oklch(0.6056 0.2189 292.7172);
+}

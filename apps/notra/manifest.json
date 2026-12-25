@@ -11,6 +11,14 @@
     "contextMenus"
   ],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://*/robots.txt*", "http://*/robots.txt*"],
+      "js": ["robots.js"],
+      "css": ["file-bar.css", "robots.css"],
+      "run_at": "document_end"
+    }
+  ],
   "background": {
     "service_worker": "background.js"
   },

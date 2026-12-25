@@ -20,23 +20,6 @@ html.notra-robots {
   }
 }
 
-/* Like the bar Chrome shows above JSON, it scrolls away with the page */
-.nr-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  font:
-    400 13px/1.45 system-ui,
-    sans-serif;
-  cursor: pointer;
-}
-
-.nr-bar input {
-  margin: 0;
-  accent-color: var(--nr-ring);
-}
-
 .nr-name:hover,
 .nr-name:focus-visible {
   text-decoration: underline dotted;
