@@ -87,10 +87,4 @@ Everything the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons ask 
 
 ## Privacy policy
 
-The policy covers Search Console Saved Filters but not this extension yet. Add this section before submitting:
-
-> **Notra AEO Toolbar browser extension**
->
-> The Notra AEO Toolbar for Chrome, Edge and Firefox works without a Notra account and sends no page content, browsing history or check results to Notra or to an AI model. When you click it, it reads the open page and requests files from that site, such as robots.txt and the page's HTML, to check them. It can also request addresses that the site's own files list, such as MCP server cards. The live test requests the page with the user agents of known crawlers. On robots.txt files and sitemaps, the extension runs by itself to explain bots, count pages and link addresses, and on a sitemap index it requests the sitemaps listed there.
->
-> The extension keeps recent results in your browser's session storage, which is cleared when the browser closes. It keeps two display settings in local storage, and user agents you save in sync storage, which your browser can sync to your other devices through your browser account. After installation it opens a getting-started page on usenotra.com, which is covered by the website sections of this policy. You can delete this data by uninstalling the extension.
+The policy at https://www.usenotra.com/privacy has to include the section "Notra AEO Toolbar browser extension" before you submit. Update that section when the extension stores or requests something new.

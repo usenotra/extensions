@@ -4,6 +4,11 @@ html.notra-tree {
   color-scheme: light dark;
 }
 
+/* The body has no margin in Chrome's XML viewer, so the bar doesn't have to reach through one */
+.notra-bar:has(~ #webkit-xml-viewer-source-xml) {
+  margin: 0 0 8px;
+}
+
 .notra-tree .pretty-print {
   margin: 1em 0 0 20px;
   font: 13px/1.2 monospace;
