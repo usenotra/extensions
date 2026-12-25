@@ -1,15 +1,16 @@
 import type { Report } from "../../types/report.ts";
 import { formatBytes, plural } from "../../utils/format.ts";
-import { el } from "../dom.ts";
+import { highlightRobots } from "../../utils/robots-highlight.ts";
+import { el, type Child } from "../dom.ts";
 import {
   checkRow,
   checkTable,
   codeList,
-  fact,
   frame,
   infoHint,
   openLink,
   pill,
+  previewCard,
   sectionBar,
   sectionHead,
   statusRow,
@@ -17,7 +18,9 @@ import {
 
 const present = (yes: boolean, label: string) => pill(yes ? "ok" : "muted", label);
 
-const none = () => pill("muted", "None");
+// A value under its label, or a None badge.
+const valueRow = (label: string, value: Child, note?: string) =>
+  statusRow(label, value ? null : pill("muted", "None"), value, note);
 
 const siteFiles = (report: Report) => {
   const s = report.signals;
@@ -43,10 +46,9 @@ const siteFiles = (report: Report) => {
           ),
           s.robots.kind === "ok" ? robotsSummary : s.robots.detail,
         ),
-        statusRow(
+        valueRow(
           "Content signals",
-          s.robots.contentSignals.length ? null : none(),
-          s.robots.contentSignals.length ? el("code", {}, s.robots.contentSignals.join(" · ")) : "",
+          s.robots.contentSignals.length > 0 && el("code", {}, s.robots.contentSignals.join(" · ")),
           "Content-Signal lines in robots.txt say if content may be used for search, AI input or AI training.",
         ),
         statusRow("llms.txt", present(s.llms.present, s.llms.label), s.llms.firstLine),
@@ -73,11 +75,7 @@ const siteFiles = (report: Report) => {
             )
           : null,
         statusRow("TDM reservation", present(s.tdmrep.present, s.tdmrep.label)),
-        statusRow(
-          "Crawl-delay",
-          s.robots.crawlDelays.length ? null : none(),
-          s.robots.crawlDelays.join("; "),
-        ),
+        valueRow("Crawl-delay", s.robots.crawlDelays.join("; ")),
       ),
     ),
   );
@@ -93,10 +91,10 @@ const pageSignals = (report: Report) => {
       el(
         "tbody",
         {},
-        fact("X-Robots-Tag", s.xRobotsTag ? el("code", {}, s.xRobotsTag) : ""),
-        fact("Meta robots", s.metaRobots.length ? codeList(s.metaRobots) : ""),
-        fact("data-nosnippet", nosnippet ? plural(nosnippet, "element") : ""),
-        fact("Server", s.server),
+        valueRow("X-Robots-Tag", s.xRobotsTag && el("code", {}, s.xRobotsTag)),
+        valueRow("Meta robots", s.metaRobots.length > 0 && codeList(s.metaRobots)),
+        valueRow("data-nosnippet", nosnippet > 0 && plural(nosnippet, "element")),
+        valueRow("Server", s.server),
       ),
     ),
   );
@@ -112,10 +110,11 @@ const robotsFile = (report: Report) => {
       sectionHead("robots.txt"),
       openLink(`${report.origin}/robots.txt`, "Open robots.txt"),
     ),
-    el(
-      "pre",
-      { className: "preview", tabindex: "0", "aria-label": "robots.txt contents" },
-      robots.text.slice(0, 20_000),
+    previewCard(
+      "robots.txt contents",
+      highlightRobots(robots.text.slice(0, 20_000)).map(({ kind, text }) =>
+        kind === "plain" ? text : el("span", { className: `robots-${kind}` }, text),
+      ),
     ),
   ];
 };

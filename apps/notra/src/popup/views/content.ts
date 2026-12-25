@@ -11,6 +11,7 @@ import {
   frame,
   infoHint,
   meterLevel,
+  previewCard,
   sectionBar,
   sectionHead,
 } from "./common.ts";
@@ -188,13 +189,8 @@ export const renderContent = (report: Report, actions: PopupActions) => {
         "Copy text",
       ),
     ),
-    el(
-      "pre",
-      {
-        className: "preview",
-        tabindex: "0",
-        "aria-label": "Text a crawler reads without JavaScript",
-      },
+    previewCard(
+      "Text a crawler reads without JavaScript",
       c.text.slice(0, 6000) || "No text in the HTML.",
     ),
   ];

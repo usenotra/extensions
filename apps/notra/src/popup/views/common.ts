@@ -185,6 +185,10 @@ export const sectionBar = (heading: HTMLElement, ...actions: readonly Child[]) =
     ? el("div", { className: "section-bar" }, heading, el("div", { className: "actions" }, actions))
     : heading;
 
+/** A framed, scrollable block of text, focusable so the keyboard can scroll it. */
+export const previewCard = (label: string, content: Child) =>
+  frame(el("pre", { className: "preview", tabindex: "0", "aria-label": label }, content));
+
 /** A ghost button that opens `href` in a new tab, with an arrow that says so. */
 export const openLink = (href: string, label: string) =>
   el(

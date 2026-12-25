@@ -23,6 +23,7 @@ import {
   infoHint,
   openLink,
   pill,
+  previewCard,
   sectionBar,
   sectionHead,
   statusRow,
@@ -112,11 +113,7 @@ const gradedText = (
     ),
   ),
   el("p", { className: "grade-source" }, sourceLabel(grade.source)),
-  el(
-    "pre",
-    { className: "preview", tabindex: "0", "aria-label": "Graded text" },
-    grade.markdown.slice(0, 6000) || "No text.",
-  ),
+  previewCard("Graded text", grade.markdown.slice(0, 6000) || "No text."),
 ];
 
 /** The content grade: criteria scored locally, with fixes that quote the page. */

@@ -129,7 +129,7 @@ const shapes: Readonly<Record<View, () => readonly HTMLElement[]>> = {
     sectionHead("22%"),
     checks("58%", "44%", "62%"),
     sectionHead("20%"),
-    facts("50%", "66%", "38%", "56%"),
+    checks("50%", "66%", "38%", "56%"),
     sectionHead("24%"),
     paragraph("42%", "56%", "34%", "48%"),
   ],
