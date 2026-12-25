@@ -31,6 +31,7 @@ export interface ParsedRobots {
 
 export interface GroupOptions {
   readonly mergeWildcard?: boolean;
+  readonly robotsFallback?: readonly string[];
 }
 
 export interface RobotsCheck {

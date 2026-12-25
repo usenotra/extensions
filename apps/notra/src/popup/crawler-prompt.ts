@@ -52,7 +52,7 @@ export const crawlerPrompt = (
     "",
     `Page: ${report.url}`,
     `Crawler: ${crawler.name} by ${crawler.operator} (${category})`,
-    `robots.txt tokens it obeys, in order: ${crawler.tokens.join(", ")}`,
+    `robots.txt tokens it obeys, in order: ${[...crawler.tokens, ...(crawler.robotsFallback ?? [])].join(", ")}`,
     ...(crawler.ua ? [`User agent: ${crawler.ua}`] : []),
     ...(crawler.source ? [`Operator docs: ${crawler.source}`] : []),
     "",
