@@ -23,8 +23,8 @@ const branch = (element: Element): HTMLElement[] => {
 
 /**
  * Puts the file on the page as a plain tree and returns the new body. It's for pages where the
- * file's own elements are still the document: Firefox hides its tree from extensions, and a site's
- * stylesheet leaves no tree at all.
+ * file's own elements are still the document: Firefox hides its tree from extensions, and Chrome has
+ * none for a file with a stylesheet or xhtml:link elements.
  */
 export const showTree = (root: Element): HTMLElement => {
   const body = el("body", {}, el("div", { className: "pretty-print" }, branch(root)));

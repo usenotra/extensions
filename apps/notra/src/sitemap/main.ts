@@ -115,11 +115,12 @@ const open = () => {
     linkAddresses(treeTexts(body));
   } else if (root.localName === "urlset") {
     // A page list only gets links. With a site's own stylesheet its elements are what's on screen,
-    // so they're linked in place. Firefox drops its tree when they change, so that one stays.
-    if (viewer) {
-      linkAddresses(treeTexts(document.body));
-    } else if (hasStylesheet()) {
+    // so they're linked in place. Chrome shows no tree, only running text, when a sitemap has
+    // xhtml:link language versions.
+    if (!viewer && hasStylesheet()) {
       linkAddresses(root.querySelectorAll("*"));
+    } else {
+      linkAddresses(treeTexts(viewer ? document.body : showTree(root)));
     }
   }
 };

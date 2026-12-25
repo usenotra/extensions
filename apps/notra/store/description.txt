@@ -1,0 +1,16 @@
+Notra AEO Toolbar shows you which search engines and AI crawlers can reach the page you're on and what blocks them. Open any page, click the extension, and it checks 39 crawlers such as GPTBot, ClaudeBot, PerplexityBot and Googlebot against the site's robots.txt, noindex rules and snippet limits.
+
+Main features:
+
+- The crawler check says for each crawler whether it can read the page, and it shows the robots.txt line or tag that decided it.
+- The live test requests the page once with each crawler's user agent, so you can find firewalls and challenge pages that block AI crawlers.
+- When a crawler is blocked, you can copy a prompt with the rules and test results and give it to your coding agent.
+- Content Grade scores an article or docs page for AI answer engines with a letter grade and lists what to fix, and most fixes quote the passage to change.
+- The Content tab compares the page's HTML with what JavaScript adds, because most AI crawlers don't run JavaScript.
+- When you open a site's robots.txt, each known bot gets its company's logo, and hovering over its name tells you who runs it and what it's for.
+- When you open a sitemap index, you see how many pages each sitemap lists and the total.
+- Other tabs check structured data, Markdown versions, llms.txt, WebMCP tools and MCP servers, and one tab lets you browse a site with a crawler's user agent.
+
+Your browser says at installation that the extension can read and change data on all websites. The extension needs this to explain robots.txt files and count sitemap pages on any site. On other pages it runs its checks only when you click it.
+
+You don't need an account. The checks run in your browser and send requests only to the site you're checking and to addresses that its own files list, and nothing goes to Notra or to an AI model. The extension is made by Notra, and you can learn more at https://www.usenotra.com.

@@ -70,11 +70,11 @@ It knows the crawlers above and the bots in `src/constants/bots.ts`, picked from
 
 ## Sitemap indexes
 
-When you open a sitemap index, the extension adds the number of pages to each sitemap it lists, and the total to a bar at the top. It fetches the first 50 sitemaps, four at a time, and **Count the rest** fetches the others. Gzipped sitemaps work too. A sitemap that is an index itself shows how many sitemaps it lists, and those aren't opened. One that can't be counted says why on hover, for example because it's on another domain that doesn't let the page read it. Each address is a link that opens in a new tab, and so are the page addresses in a single sitemap, except in Firefox's own XML tree.
+When you open a sitemap index, the extension adds the number of pages to each sitemap it lists, and the total to a bar at the top. It fetches the first 50 sitemaps, four at a time, and **Count the rest** fetches the others. Gzipped sitemaps work too. A sitemap that is an index itself shows how many sitemaps it lists, and those aren't opened. One that can't be counted says why on hover, for example because it's on another domain that doesn't let the page read it. Each address is a link that opens in a new tab, and so are the page addresses in a single sitemap.
 
 The **Count pages** checkbox is on by default. Unticking it stops the requests, and the next index opens the way you left it.
 
-In Chrome the counts go into the browser's own XML tree. Firefox keeps its tree out of reach, and some sites style their sitemaps with CSS, so there the extension draws the same plain tree itself. Pages that a site turns into HTML with XSLT stay as they are.
+In Chrome the counts and links go into the browser's own XML tree. Firefox keeps its tree out of reach, and Chrome shows none when a sitemap has `xhtml:link` language versions or its own CSS, so there the extension draws the same plain tree itself. A single sitemap with its own CSS keeps its look. Pages that a site turns into HTML with XSLT stay as they are.
 
 ## Markdown
 
