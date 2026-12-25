@@ -1,6 +1,8 @@
+import type { PopupActions, PopupState } from "../../types/popup.ts";
 import type { Report } from "../../types/report.ts";
 import { formatBytes, plural } from "../../utils/format.ts";
 import { highlightRobots } from "../../utils/robots-highlight.ts";
+import { isRobotsUrl } from "../../utils/robots-page.ts";
 import { el, type Child } from "../dom.ts";
 import {
   checkRow,
@@ -15,6 +17,7 @@ import {
   sectionHead,
   statusRow,
 } from "./common.ts";
+import { renderRobotsView } from "./robots-view.ts";
 
 const present = (yes: boolean, label: string) => pill(yes ? "ok" : "muted", label);
 
@@ -119,7 +122,7 @@ const robotsFile = (report: Report) => {
   ];
 };
 
-export const renderSignals = (report: Report) => [
+export const renderSignals = (report: Report, state: PopupState, actions: PopupActions) => [
   sectionHead(
     "Site checks",
     infoHint(
@@ -134,4 +137,6 @@ export const renderSignals = (report: Report) => [
   sectionHead("This page"),
   pageSignals(report),
   robotsFile(report),
+  // On a robots.txt file the switch is already at the top of every tab.
+  isRobotsUrl(state.tab?.url) ? null : renderRobotsView(state, actions),
 ];

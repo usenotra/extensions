@@ -4,15 +4,15 @@ Click the extension on any page to see which search engines and AI crawlers can 
 
 ## Crawlers
 
-The popup checks 28 crawlers and 2 robots.txt tokens in five collapsible groups:
+The popup checks 37 crawlers and 2 robots.txt tokens in five collapsible groups:
 
-| Group                 | Crawlers                                                                                                                                                                                                  |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Search engines        | Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot                                                                                                                                                      |
-| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot                                                                                                                             |
-| AI assistants         | ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User                                                                                                               |
-| Search and crawl APIs | ExaSearchBot (Exa), ShapBot and Shap-User (Parallel), FirecrawlAgent (Firecrawl), Tavily, LinkupBot and Linkup-User (Linkup), YouBot (You.com), HenkBot (Valyu), KeenableBot and Keenable-User (Keenable) |
-| AI training           | GPTBot, ClaudeBot, CCBot, Meta-ExternalAgent, Amazonbot, Bytespider, cohere-ai, plus the Google-Extended and Applebot-Extended tokens                                                                     |
+| Group                 | Crawlers                                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search engines        | Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot                                                                                                                                                                  |
+| AI search             | OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Amzn-SearchBot                                                                                                                                         |
+| AI assistants         | ChatGPT-User, ChatGPT agent, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User                                                                                                            |
+| Search and crawl APIs | ExaSearchBot and ExaUser (Exa), ShapBot and Shap-User (Parallel), FirecrawlAgent (Firecrawl), Tavily, LinkupBot and Linkup-User (Linkup), YouBot (You.com), HenkBot (Valyu), KeenableBot and Keenable-User (Keenable) |
+| AI training           | GPTBot, ClaudeBot, CCBot, AI2Bot, Meta-ExternalAgent, Amazonbot, Bytespider, cohere-ai, plus the Google-Extended and Applebot-Extended tokens                                                                         |
 
 For each one it reports, for the current URL:
 
@@ -62,6 +62,14 @@ The checks are ported from Notra's content grader and run in the browser. Nothin
 
 Site files and page directives: robots.txt status and size, `Content-Signal` and `Content-Usage` lines, `schemamap`, `llms.txt`, `llms-full.txt`, `sitemap.xml` and the sitemaps robots.txt lists, TDM reservation (`tdm-reservation` header or meta, `/.well-known/tdmrep.json`), crawl-delay, `X-Robots-Tag`, meta robots and `data-nosnippet`.
 
+## robots.txt files
+
+**Explain robots.txt files** opens any site's robots.txt with each bot explained: its logo, who runs it, what it's for and a link to the operator's documentation, plus whether its group blocks the site. A bar at the top switches between **Raw** and **Pretty**, and the next file opens the way you left it. Every line of the file stays in order, with its line number.
+
+It's off by default. The switch is at the end of the Signals tab, and at the top of every tab when you're on a robots.txt file, where **Explain this file** opens the view once without turning it on.
+
+It knows the crawlers above and the bots in `src/constants/bots.ts`, picked from the names 2,064 of the 4,000 most visited sites use in their robots.txt. Descriptions follow the operator's own documentation and link to it. Names an operator doesn't document, such as `anthropic-ai` or `Bravebot`, say so, and any other name shows as an unknown bot.
+
 ## Markdown
 
 **Markdown for agents** runs [Agentside](https://github.com/usenotra/agentside)'s checks on the page:
@@ -96,7 +104,8 @@ Switches the current tab to a crawler's user agent (from the crawler list) or on
 - `activeTab` and `scripting`: when you click the extension, it runs a script in that tab that reads the page and fetches robots.txt, the raw HTML and the site files from the same origin.
 - `declarativeNetRequestWithHostAccess`: for the live test and the user agent switch. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so the rules need no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission). Switching the user agent asks for access to the site the same way, since the rule has to apply after the reload, and adds one session rule scoped to that tab.
 - Optional host access to the site's `http://` origin: the live test's HTTPS redirect check. `activeTab` covers only the tab's own `https://` origin, and an HTTPS page can't request `http://` itself, so the popup makes that request and the first live test on a site asks for access to both origins in one prompt (the browser remembers it). Declining only skips the redirect check.
-- `storage`: saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
+- Optional access to all sites: only for **Explain robots.txt files**, and asked for when you turn it on. The extension then runs its script on `/robots.txt` addresses only. Turning it off gives the access back, so the browser may ask again the next time a feature needs access to a site.
+- `storage`: the robots.txt view's setting and its Raw or Pretty choice in local storage, saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
 
 No data leaves the browser except those requests to the site you're checking, and the Server Cards its AI catalog links to. The popup shows the tab's favicon only when the site serves it from its own origin.
 
@@ -104,7 +113,7 @@ Results are cached per URL in session storage (the last 25 pages, cleared when t
 
 ## Develop
 
-The extension is TypeScript, bundled with esbuild into three scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, and `background.js`, which adds the link context menu and opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
+The extension is TypeScript, bundled with esbuild into four scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, `robots.js`, which runs on robots.txt files, and `background.js`, which adds the link context menu and opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
 
 ```sh
 pnpm --filter notra dev        # rebuild on change
@@ -115,6 +124,6 @@ pnpm --filter notra typecheck
 - **Chrome:** `chrome://extensions` → Developer mode → Load unpacked → `dist/chrome`
 - **Firefox:** `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → `dist/firefox/manifest.json`
 
-Operator logos are bundled SVGs in `src/assets/logos`, from [SVGL](https://svgl.app), [Simple Icons](https://simpleicons.org) (Amazon) and the operators' own sites (ByteDance, Common Crawl, Exa, Keenable, Linkup, Mistral, OpenAI, Parallel, Perplexity, Tavily, Valyu, Yandex, You.com). They're trademarks of their owners, and a note at the end of the Crawler Access tab says Notra isn't affiliated with them. UI icons are [Hugeicons](https://hugeicons.com) (the free, MIT-licensed set). License information for everything bundled, the license text or the owner's terms for each logo, is on the licenses page (`public/licenses.html`), linked from that note and the popup footer.
+Operator logos are bundled SVGs in `src/assets/logos`, from [SVGL](https://svgl.app), [Simple Icons](https://simpleicons.org) (Amazon, Baidu, Brave, Huawei, Internet Archive, Naver, Semrush and Sogou) and the operators' own sites (Ai2, Andi, ByteDance, Common Crawl, Diffbot, Exa, Keenable, Linkup, Mistral, OpenAI, Parallel, Perplexity, Scrapy, Tavily, Valyu, Yandex, You.com). They're trademarks of their owners, and a note at the end of the Crawler Access tab says Notra isn't affiliated with them. UI icons are [Hugeicons](https://hugeicons.com) (the free, MIT-licensed set). License information for everything bundled, the license text or the owner's terms for each logo, is on the licenses page (`public/licenses.html`), linked from that note and the popup footer.
 
 Crawler names, tokens, user agents and a link to each operator's own documentation live in `src/constants/crawlers.ts`, and each crawler's details in the popup link to that page. Two entries are less certain: ByteDance publishes no documentation for Bytespider, and Cohere's page lists no active bot, so those two entries say so. Where an operator documents a user agent, the live test sends that exact string.

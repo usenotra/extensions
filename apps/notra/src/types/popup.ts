@@ -43,6 +43,8 @@ export interface PopupState {
   loading: boolean;
   /** Set instead of a report when there's nothing to check. */
   empty: EmptyState | null;
+  /** robots.txt files open in the Notra view. */
+  robotsView: boolean;
 }
 
 /** A link the context menu asked the popup to test. */
@@ -64,6 +66,8 @@ export interface PopupActions {
   saveUserAgent(choice: UserAgentChoice): void;
   removeUserAgent(id: string): void;
   retry(): void;
+  toggleRobotsView(): void;
+  openRobotsView(): void;
 }
 
 export interface CachedReport {

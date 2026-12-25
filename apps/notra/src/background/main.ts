@@ -4,8 +4,11 @@ import { checkLinkMenuId, pendingLinkPrefix } from "../constants/menu.ts";
 import { activeUserAgentPrefix } from "../constants/user-agent.ts";
 import { ActiveUserAgent } from "../schemas/user-agent.ts";
 import type { PendingLink } from "../types/popup.ts";
+import { watchRobotsView } from "./robots-view.ts";
 
 const api = globalThis.browser ?? chrome;
+
+watchRobotsView();
 
 // Open the getting-started page on a fresh install only, not on updates or browser updates.
 // The link context menu is set up again on every install and update.

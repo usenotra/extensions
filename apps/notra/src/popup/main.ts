@@ -2,10 +2,12 @@ import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import { analyze } from "../analysis/analyze.ts";
 import { collapsedKey } from "../constants/limits.ts";
 import { pendingLinkPrefix } from "../constants/menu.ts";
+import { allSites, robotsViewKey } from "../constants/robots-view.ts";
 import { defaultView, lastViewKey } from "../constants/views.ts";
 import type { CategoryId } from "../types/crawler.ts";
 import type { EmptyKind, PopupActions, PopupState, View } from "../types/popup.ts";
 import { isFreshPendingLink } from "../utils/pending-link.ts";
+import { isRobotsUrl } from "../utils/robots-page.ts";
 import { isView } from "../utils/view.ts";
 import { icons } from "../constants/icons.ts";
 import { el, svg } from "./dom.ts";
@@ -21,6 +23,7 @@ import { renderGrade } from "./views/grade.ts";
 import { renderLlms } from "./views/llms.ts";
 import { renderMarkdown } from "./views/markdown.ts";
 import { setTestPath } from "./views/path-tester.ts";
+import { renderRobotsView } from "./views/robots-view.ts";
 import { renderSignals } from "./views/signals.ts";
 import { renderSiteBar, setRefreshing } from "./views/site-bar.ts";
 import { renderUserAgent } from "./views/user-agent.ts";
@@ -65,6 +68,7 @@ const state: PopupState = {
   empty: null,
   loading: false,
   activeUserAgent: null,
+  robotsView: false,
 };
 
 const errorMessage = (error: unknown): string => {
@@ -176,7 +180,7 @@ const render = () => {
     crawlers: () => renderCrawlers(report, state, actions),
     content: () => renderContent(report, actions),
     grade: () => renderGrade(report, actions),
-    signals: () => renderSignals(report),
+    signals: () => renderSignals(report, state, actions),
     markdown: () => renderMarkdown(report),
     llms: () => renderLlms(report),
     tools: () => renderAgentTools(report),
@@ -189,6 +193,7 @@ const render = () => {
     el(
       "section",
       { id: `panel-${state.view}`, role: "tabpanel", "aria-labelledby": `tab-${state.view}` },
+      isRobotsUrl(state.tab?.url) ? renderRobotsView(state, actions) : null,
       views[state.view](),
     ),
   );
@@ -388,6 +393,61 @@ const actions: PopupActions = {
       ),
     );
   },
+  openRobotsView: () => {
+    const tabId = state.tab?.id;
+    if (tabId === undefined) {
+      return;
+    }
+    runtime.runFork(
+      Browser.use((browser) => browser.showRobotsView(tabId)).pipe(
+        Effect.match({
+          onSuccess: (shown) =>
+            shown ? window.close() : flash("The site doesn't serve this file as plain text."),
+          onFailure: (error) => flash(`Couldn't open the view: ${errorMessage(error)}`),
+        }),
+      ),
+    );
+  },
+  // Turning it on runs synchronously up to the permission prompt, like the live test. The browser
+  // may close the popup for that prompt, so the background script does the rest from the setting.
+  toggleRobotsView: () => {
+    const setRobotsView = (on: boolean) =>
+      Browser.use((browser) => browser.writeLocal(robotsViewKey, on)).pipe(
+        Effect.andThen(
+          Effect.sync(() => {
+            state.robotsView = on;
+            render();
+          }),
+        ),
+        Effect.catch((error) =>
+          Effect.sync(() => flash(`Couldn't save the setting: ${errorMessage(error)}`)),
+        ),
+      );
+    if (state.robotsView) {
+      runtime.runFork(
+        setRobotsView(false).pipe(
+          Effect.andThen(Browser.use((browser) => browser.dropHostAccess(...allSites))),
+        ),
+      );
+      return;
+    }
+    runtime.runFork(
+      Browser.use((browser) => browser.requestHostAccess(...allSites)).pipe(
+        Effect.andThen(setRobotsView(true)),
+        Effect.andThen(Effect.sync(() => flash("robots.txt files now open explained."))),
+        Effect.catch(() =>
+          setRobotsView(false).pipe(
+            Effect.andThen(
+              Effect.sync(() => flash("Explaining every robots.txt needs access to all sites.")),
+            ),
+          ),
+        ),
+      ),
+    );
+    runtime.runFork(
+      Browser.use((browser) => browser.writeLocal(robotsViewKey, true)).pipe(Effect.ignore),
+    );
+  },
   // The runtime is built by the first scan, so this runs synchronously up to the permission
   // prompt and the click still counts as the user gesture the browser asks for.
   runLiveTest: () => {
@@ -485,6 +545,11 @@ copyButton.addEventListener("click", () => {
 const init = Effect.gen(function* () {
   const tab = yield* Browser.use((browser) => browser.activeTab());
   state.tab = tab ?? null;
+  const robotsView = yield* Browser.use((browser) => browser.readLocal(robotsViewKey)).pipe(
+    Effect.orElseSucceed(() => false),
+  );
+  state.robotsView =
+    robotsView === true && (yield* Browser.use((browser) => browser.hasHostAccess(...allSites)));
   const lastView = yield* Browser.use((browser) => browser.readStorage(lastViewKey)).pipe(
     Effect.orElseSucceed(() => undefined),
   );

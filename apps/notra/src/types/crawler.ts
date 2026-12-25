@@ -5,6 +5,8 @@ export interface Crawler {
   readonly name: string;
   readonly operator: string;
   readonly category: CategoryId;
+  /** What it does, shown beside its name in the robots.txt view. */
+  readonly about: string;
   /** robots.txt product tokens, lowercase, tried in order. */
   readonly tokens: readonly string[];
   /** User-Agent sent by the live test. Omitted when the operator documents none. */
