@@ -99,3 +99,14 @@ test("mergeWildcard applies the crawler's group and * together (Firecrawl)", () 
   assert.equal(check(robots, ["firecrawlagent"], "https://a.com/docs/x", options).allowed, false);
   assert.equal(check(robots, ["firecrawlagent"], "https://a.com/private/x").allowed, true);
 });
+
+test("mergeWildcard names only the groups robots.txt has", () => {
+  const agent = (text: string) =>
+    check(parse(text), ["firecrawlagent"], "https://a.com/x", { mergeWildcard: true }).agent;
+  const own = "User-agent: FirecrawlAgent\nDisallow: /docs\n";
+  const wildcard = "User-agent: *\nDisallow: /private\n";
+  assert.equal(agent(own), "firecrawlagent");
+  assert.equal(agent(wildcard), "*");
+  assert.equal(agent(`${own}\n${wildcard}`), "firecrawlagent + *");
+  assert.equal(agent("User-agent: GPTBot\nDisallow: /\n"), null);
+});

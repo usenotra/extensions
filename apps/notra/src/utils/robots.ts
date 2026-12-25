@@ -115,19 +115,22 @@ export const patternMatches = (pattern: string, path: string): boolean => {
 };
 
 // Picks the groups that apply to a crawler. `tokens` are tried in order, so a crawler can fall
-// back to another one's rules (Applebot follows Googlebot), then to `*`.
+// back to another one's rules (Applebot follows Googlebot), then `robotsFallback`, then `*`.
 export const groupsFor = (
   robots: ParsedRobots,
   tokens: readonly string[],
-  { mergeWildcard = false }: GroupOptions = {},
+  { mergeWildcard = false, robotsFallback = [] }: GroupOptions = {},
 ): { groups: RobotsGroup[]; agent: string | null } => {
   if (mergeWildcard) {
-    const matched = robots.groups.filter(
-      (group) => group.agents.includes("*") || tokens.some((token) => group.agents.includes(token)),
+    const agents = [...tokens, "*"].filter((token) =>
+      robots.groups.some((group) => group.agents.includes(token)),
     );
-    return { groups: matched, agent: matched.length ? [...tokens, "*"].join(" + ") : null };
+    const matched = robots.groups.filter((group) =>
+      agents.some((token) => group.agents.includes(token)),
+    );
+    return { groups: matched, agent: agents.join(" + ") || null };
   }
-  for (const token of tokens) {
+  for (const token of [...tokens, ...robotsFallback]) {
     const matched = robots.groups.filter((group) => group.agents.includes(token));
     if (matched.length) {
       return { groups: matched, agent: token };

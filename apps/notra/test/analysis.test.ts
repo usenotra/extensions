@@ -5,6 +5,7 @@ import { verdictFor, type VerdictInput } from "../src/analysis/verdicts.ts";
 import { crawlers } from "../src/constants/crawlers.ts";
 import type { FetchResult, PageData, ProbeResult } from "../src/types/page.ts";
 import { codeSpan, markdownText } from "../src/utils/format.ts";
+import { parseRobots } from "../src/utils/robots.ts";
 import { isChallenge } from "../src/utils/probe.ts";
 import { vocabularyCoverage, words } from "../src/utils/text.ts";
 
@@ -103,6 +104,39 @@ test("Shap-User follows the * group", () => {
   const verdict = verdictFor(crawler("shap-user"), input({}));
   assert.deepEqual(crawler("shap-user").tokens, []);
   assert.equal(verdict.level, "ok");
+});
+
+test("Amzn-SearchBot follows other search bots when robots.txt doesn't list it", () => {
+  const verdict = (text: string, overrides: Partial<VerdictInput> = {}) =>
+    verdictFor(crawler("amzn-searchbot"), input({ robots: parseRobots(text), ...overrides }));
+  const googlebot = "User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nDisallow: /x\n";
+  assert.equal(verdict(googlebot).robots.allowed, false);
+  assert.equal(verdict(googlebot).robots.agent, "googlebot");
+  assert.equal(verdict(googlebot.replace("Googlebot", "bingbot")).robots.agent, "bingbot");
+  assert.equal(verdict(`${googlebot}\nUser-agent: Amzn-SearchBot\nAllow: /\n`).level, "ok");
+  // The fallback is for robots.txt only: a googlebot meta tag isn't Amazon's.
+  assert.equal(verdict("", { metaScopes: { googlebot: ["noindex"] } }).level, "ok");
+});
+
+test("snippet limits JavaScript adds count for crawlers that render", () => {
+  const renderedMetaScopes = { "*": ["nosnippet"] };
+  const google = verdictFor(crawler("googlebot"), input({ renderedMetaScopes }));
+  assert.equal(google.label, "Crawlable, nosnippet");
+  assert.ok(google.reasons.some((reason) => reason.startsWith("JavaScript adds a snippet limit")));
+  assert.equal(verdictFor(crawler("oai-searchbot"), input({ renderedMetaScopes })).level, "ok");
+  const inHtml = input({ metaScopes: renderedMetaScopes, renderedMetaScopes });
+  assert.ok(
+    !verdictFor(crawler("googlebot"), inHtml).reasons.some((reason) =>
+      reason.startsWith("JavaScript adds"),
+    ),
+  );
+});
+
+test("a nosnippet page with noindex isn't said to rank", () => {
+  const reasons = (list: string[]) =>
+    verdictFor(crawler("googlebot"), input({ metaScopes: { "*": list } })).reasons.join(" ");
+  assert.match(reasons(["nosnippet"]), /lets the page rank/);
+  assert.doesNotMatch(reasons(["nosnippet", "noindex"]), /rank/);
 });
 
 test("codeSpan fences backticks inside the text", () => {

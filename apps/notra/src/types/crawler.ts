@@ -14,6 +14,11 @@ export interface Crawler {
   readonly tokenOnly?: boolean;
   /** Applies its own group and the `*` group together instead of falling back (Firecrawl). */
   readonly mergeWildcard?: boolean;
+  /**
+   * Other crawlers' tokens whose robots.txt rules it follows when none of its own are listed. Unlike
+   * `tokens`, these don't apply to meta tags or headers.
+   */
+  readonly robotsFallback?: readonly string[];
   readonly note?: string;
   /** The operator's own documentation for this crawler. */
   readonly source?: string;

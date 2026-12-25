@@ -350,8 +350,9 @@ export const crawlers: readonly Crawler[] = [
     operator: "Amazon",
     category: "ai-search",
     tokens: ["amzn-searchbot"],
+    robotsFallback: ["googlebot", "bingbot"],
     ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1) Chrome/119.0.6045.214 Safari/537.36",
-    note: "It powers search experiences such as Alexa, and Amazon says it isn't used to train generative AI.",
+    note: "It powers search experiences such as Alexa, and Amazon says it isn't used to train generative AI. When robots.txt doesn't mention it, it follows the rules for other search bots. Amazon doesn't say which ones, so Notra uses Googlebot's and then Bingbot's.",
     source: "https://developer.amazon.com/amazonbot#amzn-searchbot",
   },
   {

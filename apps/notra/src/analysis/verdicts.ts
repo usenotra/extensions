@@ -48,15 +48,18 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
     ...(probe?.ok ? directivesFor(parseXRobotsTag(probe.xRobotsTag), crawler.tokens) : []),
   ];
   const noindex = hasNoindex(directives);
-  const jsNoindex =
-    !noindex &&
-    Boolean(crawler.rendersJs) &&
-    hasNoindex(directivesFor(input.renderedMetaScopes, crawler.tokens));
+  // Meta tags JavaScript adds only count for crawlers that render the page.
+  const renderedDirectives = crawler.rendersJs
+    ? directivesFor(input.renderedMetaScopes, crawler.tokens)
+    : [];
+  const jsNoindex = !noindex && hasNoindex(renderedDirectives);
   // noai and noimageai ask AI companies not to train on the page's text or its images.
   const noai = directives.includes("noai");
   const noimageai = directives.includes("noimageai");
   const aiOptOut = (noai || noimageai) && crawler.category === "ai-training";
-  const snippet = snippetLimit(directives);
+  const htmlSnippet = snippetLimit(directives);
+  const snippet = snippetLimit([...directives, ...renderedDirectives]);
+  const jsSnippet = snippet.none !== htmlSnippet.none || snippet.max !== htmlSnippet.max;
   const showsSnippets = snippetCategories.has(crawler.category);
 
   let level: Level = "ok";
@@ -132,9 +135,14 @@ export const verdictFor = (crawler: Crawler, input: VerdictInput): Verdict => {
   if (jsNoindex) {
     reasons.push("JavaScript adds a noindex meta tag after the page loads.");
   }
+  if (showsSnippets && jsSnippet) {
+    reasons.push("JavaScript adds a snippet limit in a meta tag after the page loads.");
+  }
   if (showsSnippets && snippet.none) {
     reasons.push(
-      "The nosnippet or max-snippet:0 directive lets the page rank, but no text from it may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode.",
+      noindex || jsNoindex
+        ? "The nosnippet or max-snippet:0 directive means no text from the page may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode."
+        : "The nosnippet or max-snippet:0 directive lets the page rank, but no text from it may be shown or quoted, and Google keeps it out of AI Overviews and AI Mode.",
     );
   } else if (showsSnippets && snippet.max !== null) {
     reasons.push(
