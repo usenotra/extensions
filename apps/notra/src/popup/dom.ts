@@ -1,13 +1,20 @@
 type Child = Node | string | null | undefined | false | readonly Child[];
 type Props = Record<string, string | boolean | null | undefined | ((event: never) => void)>;
 
+// An XML document, such as a sitemap, would create elements that aren't HTML.
+const htmlDocument = /^(?:text|application)\/xml$|^application\/(?!xhtml).+\+xml$/.test(
+  globalThis.document?.contentType,
+)
+  ? document.implementation.createHTMLDocument("")
+  : null;
+
 /** Creates an element. `on*` props become listeners, false/null/undefined props are skipped. */
 export const el = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Props = {},
   ...children: Child[]
 ): HTMLElementTagNameMap[K] => {
-  const node = document.createElement(tag);
+  const node = (htmlDocument ?? document).createElement(tag);
   for (const [key, value] of Object.entries(props)) {
     if (value === undefined || value === null || value === false) {
       continue;

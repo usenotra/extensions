@@ -68,6 +68,14 @@ When you open a site's robots.txt, the extension keeps the browser's plain-text 
 
 It knows the crawlers above and the bots in `src/constants/bots.ts`, picked from the names 2,064 of the 4,000 most visited sites use in their robots.txt. Descriptions follow the operator's own documentation, linked in each entry's `source`. Names an operator doesn't document, such as `anthropic-ai` or `Bravebot`, say so, and any other name shows as an unknown bot.
 
+## Sitemap indexes
+
+When you open a sitemap index, the extension adds the number of pages to each sitemap it lists, and the total to a bar at the top. It fetches the first 50 sitemaps, four at a time, and **Count the rest** fetches the others. Gzipped sitemaps work too. A sitemap that is an index itself shows how many sitemaps it lists, and those aren't opened. One that can't be counted says why on hover, for example because it's on another domain that doesn't let the page read it. Each address is a link that opens in a new tab, and so are the page addresses in a single sitemap, except in Firefox's own XML tree.
+
+The **Count pages** checkbox is on by default. Unticking it stops the requests, and the next index opens the way you left it.
+
+In Chrome the counts go into the browser's own XML tree. Firefox keeps its tree out of reach, and some sites style their sitemaps with CSS, so there the extension draws the same plain tree itself. Pages that a site turns into HTML with XSLT stay as they are.
+
 ## Markdown
 
 **Markdown for agents** runs [Agentside](https://github.com/usenotra/agentside)'s checks on the page:
@@ -103,15 +111,16 @@ Switches the current tab to a crawler's user agent (from the crawler list) or on
 - `declarativeNetRequestWithHostAccess`: for the live test and the user agent switch. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so the rules need no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission). Switching the user agent asks for access to the site the same way, since the rule has to apply after the reload, and adds one session rule scoped to that tab.
 - Optional host access to the site's `http://` origin: the live test's HTTPS redirect check. `activeTab` covers only the tab's own `https://` origin, and an HTTPS page can't request `http://` itself, so the popup makes that request and the first live test on a site asks for access to both origins in one prompt (the browser remembers it). Declining only skips the redirect check.
 - A content script on `/robots.txt` addresses: it explains the bots in the file. It has to match every site, so browsers say at install that the extension can read and change data on all websites, although this script only runs on that address. Firefox lets you take the access away again in the add-on's settings.
-- `storage`: the robots.txt checkbox in local storage, saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
+- A content script on addresses that contain `.xml` or `sitemap`: it counts the pages in a sitemap index, turns the addresses in a sitemap into links and does nothing on any other page. It requests only the sitemaps the index lists, while **Count pages** is ticked.
+- `storage`: the robots.txt and sitemap checkboxes in local storage, saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
 
-No data leaves the browser except those requests to the site you're checking, and the Server Cards its AI catalog links to. The popup shows the tab's favicon only when the site serves it from its own origin.
+No data leaves the browser except those requests to the site you're checking, the sitemaps an index lists, and the Server Cards its AI catalog links to. The popup shows the tab's favicon only when the site serves it from its own origin.
 
 Results are cached per URL in session storage (the last 25 pages, cleared when the browser closes), so reopening the popup shows the last result straight away while a fresh check runs. The popup also reopens on the tab you were last on, until the browser closes.
 
 ## Develop
 
-The extension is TypeScript, bundled with esbuild into four scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, `robots.js`, which runs on robots.txt files, and `background.js`, which adds the link context menu and opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
+The extension is TypeScript, bundled with esbuild into five scripts: `popup.js` for the popup, `page.js`, which is injected into the tab being checked, `robots.js`, which runs on robots.txt files, `sitemap.js`, which runs on sitemap indexes, and `background.js`, which adds the link context menu and opens the getting-started page on usenotra.com once, right after install (not on updates). The popup uses [Effect](https://effect.website) for the browser APIs (services in `src/popup/services`), timeouts and the live test's session rules, which are removed however the test ends.
 
 ```sh
 pnpm --filter notra dev        # rebuild on change
