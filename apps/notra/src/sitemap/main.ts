@@ -15,21 +15,41 @@ const amount = (count: number, word: string) =>
 const label = (count: SitemapCount) =>
   count.ok ? amount(count.count, count.lists === "pages" ? "page" : "sitemap") : "Not counted";
 
-/** The tree's line for each sitemap address. */
-const addressLines = (body: HTMLElement, addresses: readonly string[]) => {
+/** Turns an address in the tree into a link. Only web addresses, since the file could list any. */
+const linkAddress = (text: Element, address: string) => {
+  const url = URL.parse(address, location.href);
+  if (url && /^https?:$/.test(url.protocol)) {
+    text.replaceChildren(
+      el(
+        "a",
+        {
+          className: "ns-link",
+          href: url.href,
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        text.textContent,
+      ),
+    );
+  }
+};
+
+/** The tree's line for each sitemap address, with the address linked. */
+const linkedLines = (body: HTMLElement, addresses: readonly string[]) => {
   const wanted = new Set(addresses);
   const lines = new Map<string, Element[]>();
   for (const text of body.querySelectorAll(".pretty-print .line > span:not(.html-tag)")) {
     const address = (text.textContent ?? "").replace(/^<!\[CDATA\[|\]\]>$/g, "").trim();
     if (text.parentElement && wanted.has(address)) {
       lines.set(address, [...(lines.get(address) ?? []), text.parentElement]);
+      linkAddress(text, address);
     }
   }
   return lines;
 };
 
 const setUp = (body: HTMLElement, addresses: readonly string[]) => {
-  const lines = addressLines(body, addresses);
+  const lines = linkedLines(body, addresses);
   const counts = new Map<string, SitemapCount>();
   let wanted = addresses.slice(0, autoCountLimit);
   let running = new AbortController();

@@ -13,6 +13,17 @@ html.notra-tree {
   margin-left: 1em;
 }
 
+.ns-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ns-link:hover,
+.ns-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Left out of copied text, like the logos in robots.txt */
 .ns-count {
   margin-left: 1ch;
