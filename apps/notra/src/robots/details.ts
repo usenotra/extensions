@@ -10,6 +10,6 @@ export const botDetails = (value: string, bot: KnownBot | null) => {
     };
   }
   return bot
-    ? { by: `${bot.operator} · ${purposeLabels[bot.purpose]}`, about: bot.about }
+    ? { by: `${bot.operator} - ${purposeLabels[bot.purpose]}`, about: bot.about }
     : { by: "Unknown bot", about: "Notra doesn't know who runs this bot." };
 };
