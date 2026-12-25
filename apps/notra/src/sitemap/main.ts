@@ -43,9 +43,14 @@ const setUp = (body: HTMLElement, addresses: readonly string[]) => {
       count.ok && count.lists === "pages" ? [count.count] : [],
     );
     const pages = sizes.reduce((sum, count) => sum + count, 0);
-    const total = `${amount(pages, "page")} in ${sizes.length.toLocaleString("en")} of ${amount(addresses.length, "sitemap")}`;
     const busy = counts.size < wanted.length;
-    summary.textContent = busy ? `${total}, still counting…` : total;
+    // The page total comes last, so nothing moves when it gains a digit, and figure spaces, which
+    // are as wide as a digit, keep the first number's place.
+    const all = amount(addresses.length, "sitemap");
+    const counted = sizes.length
+      .toLocaleString("en")
+      .padStart(addresses.length.toLocaleString("en").length, "\u2007");
+    summary.textContent = `${busy ? "Counting" : "Counted"} ${counted} of ${all}, ${amount(pages, "page")}`;
     rest.hidden = busy || wanted.length === addresses.length;
   };
 
