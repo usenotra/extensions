@@ -22,5 +22,6 @@
 
 .notra-bar input {
   margin: 0;
+  cursor: pointer;
   accent-color: oklch(0.6056 0.2189 292.7172);
 }
