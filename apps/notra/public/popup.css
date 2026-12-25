@@ -947,6 +947,29 @@ td.tools {
   font-weight: 500;
 }
 
+/* A heading with buttons at the right end of its row. The buttons are taller than the text, so the
+   margins shrink by the difference. */
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.section-bar > .section-head {
+  margin: 0;
+}
+
+.section-bar .button {
+  gap: 4px;
+}
+
+.section-bar .button svg {
+  width: 14px;
+  height: 14px;
+}
+
 .section-title {
   display: inline-flex;
   align-items: center;
@@ -1194,8 +1217,6 @@ table:has(.hint) {
   max-height: 220px;
   overflow: auto;
   padding: 10px 12px;
-  background: var(--muted);
-  border-radius: var(--radius-lg);
   font: 11px/1.55 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1205,6 +1226,28 @@ table:has(.hint) {
 .preview:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* robots.txt colors, from the badge text tokens, which are readable on the card */
+.robots-comment {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.robots-agent {
+  color: var(--link);
+}
+
+.robots-allow {
+  color: var(--badge-success);
+}
+
+.robots-disallow {
+  color: var(--badge-danger);
+}
+
+.robots-field {
+  color: var(--badge-warning);
 }
 
 .row-actions {

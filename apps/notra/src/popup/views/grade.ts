@@ -17,7 +17,17 @@ import {
 import { joinList } from "../../utils/format.ts";
 import { el } from "../dom.ts";
 import { scoreGauge } from "./gauge.ts";
-import { checkTable, frame, infoHint, openLink, pill, sectionHead, statusRow } from "./common.ts";
+import {
+  checkTable,
+  frame,
+  infoHint,
+  openLink,
+  pill,
+  previewCard,
+  sectionBar,
+  sectionHead,
+  statusRow,
+} from "./common.ts";
 
 const scoreLevel = (score: number): Level =>
   score >= gradePassScore ? "ok" : score >= gradeWarnScore ? "warn" : "block";
@@ -81,23 +91,15 @@ const gradedText = (
   grade: Extract<ContentGrade, { source: GradeSource }>,
   actions: PopupActions,
 ) => [
-  sectionHead(
-    "What was graded",
-    infoHint(
-      "grade-source-hint",
-      "About the graded text",
-      "The main content of the HTML before JavaScript runs, which is what most AI crawlers read.",
+  sectionBar(
+    sectionHead(
+      "What was graded",
+      infoHint(
+        "grade-source-hint",
+        "About the graded text",
+        "The main content of the HTML before JavaScript runs, which is what most AI crawlers read.",
+      ),
     ),
-  ),
-  el("p", { className: "grade-source" }, sourceLabel(grade.source)),
-  el(
-    "pre",
-    { className: "preview", tabindex: "0", "aria-label": "Graded text" },
-    grade.markdown.slice(0, 6000) || "No text.",
-  ),
-  el(
-    "div",
-    { className: "row-actions" },
     grade.source.kind === "html" ? null : openLink(grade.source.url, "Open markdown"),
     el(
       "button",
@@ -110,6 +112,8 @@ const gradedText = (
       "Copy text",
     ),
   ),
+  el("p", { className: "grade-source" }, sourceLabel(grade.source)),
+  previewCard("Graded text", grade.markdown.slice(0, 6000) || "No text."),
 ];
 
 /** The content grade: criteria scored locally, with fixes that quote the page. */
