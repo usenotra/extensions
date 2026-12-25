@@ -17,6 +17,17 @@
       "js": ["robots.js"],
       "css": ["file-bar.css", "robots.css"],
       "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*/*.xml*",
+        "http://*/*.xml*",
+        "https://*/*sitemap*",
+        "http://*/*sitemap*"
+      ],
+      "js": ["sitemap.js"],
+      "css": ["file-bar.css", "sitemap.css"],
+      "run_at": "document_end"
     }
   ],
   "background": {

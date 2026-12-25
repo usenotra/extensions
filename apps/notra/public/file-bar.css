@@ -1,4 +1,4 @@
-/* The checkbox bar above robots.txt files. Like the one Chrome shows above JSON, it spans the page
+/* The checkbox bar above robots.txt files and sitemap indexes. Like the one Chrome shows above JSON, it spans the page
    and scrolls away with it. */
 .notra-bar {
   display: flex;

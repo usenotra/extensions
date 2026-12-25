@@ -35,12 +35,14 @@ const watching = process.argv.includes("--watch");
 
 // popup.js runs in the popup; page.js is injected into the inspected tab on demand;
 // robots.js explains the bots on robots.txt files, where the browser runs it by itself;
+// sitemap.js counts the pages in each sitemap an index lists, also run by the browser;
 // background.js opens the getting-started page after install and adds the link context menu.
 const entryPoints = {
   popup: join(root, "src/popup/main.ts"),
   page: join(root, "src/page/main.ts"),
   background: join(root, "src/background/main.ts"),
   robots: join(root, "src/robots/main.ts"),
+  sitemap: join(root, "src/sitemap/main.ts"),
 };
 
 // Chrome runs the background script as a service worker, Firefox as an event page.

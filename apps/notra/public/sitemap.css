@@ -1,0 +1,47 @@
+/* Sitemap indexes with a page count per sitemap. Chrome's own XML tree keeps its look; the
+   .notra-tree rules give the tree this extension draws elsewhere the same one. */
+html.notra-tree {
+  color-scheme: light dark;
+}
+
+.notra-tree .pretty-print {
+  margin: 1em 0 0 20px;
+  font: 13px/1.2 monospace;
+}
+
+.notra-tree .opened {
+  margin-left: 1em;
+}
+
+/* Left out of copied text, like the logos in robots.txt */
+.ns-count {
+  margin-left: 1ch;
+  padding: 0 6px;
+  color: light-dark(oklch(0.43 0.19 292.7), oklch(0.86 0.09 292.7));
+  user-select: none;
+  background: light-dark(oklch(0.95 0.03 292.7), oklch(0.32 0.08 292.7));
+  border-radius: 4px;
+}
+
+.ns-count.failed {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.ns-summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ns-summary button {
+  font: inherit;
+}
+
+.ns-off .ns-count,
+.ns-off .ns-summary {
+  display: none;
+}
