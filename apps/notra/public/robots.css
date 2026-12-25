@@ -20,6 +20,10 @@ html.notra-robots {
   }
 }
 
+.nr-name {
+  cursor: help;
+}
+
 .nr-name:hover,
 .nr-name:focus-visible {
   text-decoration: underline dotted;
