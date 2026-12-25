@@ -1,5 +1,6 @@
 // Entry for sitemap.js, which the browser runs on addresses that look like a sitemap. When the file
-// is a sitemap index, it shows how many pages each sitemap has, with a checkbox that turns it off.
+// is a sitemap index, it shows how many pages each sitemap has, with a checkbox that turns it off. The addresses in any
+// sitemap become links.
 import { countPagesKey } from "../constants/file-views.ts";
 import { autoCountLimit, chromeXmlSourceId } from "../constants/sitemap.ts";
 import { toggleBar } from "../file-views/toggle-bar.ts";
@@ -7,6 +8,7 @@ import { el } from "../popup/dom.ts";
 import type { SitemapCount } from "../types/sitemap.ts";
 import { indexedSitemaps } from "../utils/sitemap.ts";
 import { countSitemaps } from "./count.ts";
+import { linkAddresses, shownAddress } from "./links.ts";
 import { showTree } from "./tree.ts";
 
 const amount = (count: number, word: string) =>
@@ -15,41 +17,25 @@ const amount = (count: number, word: string) =>
 const label = (count: SitemapCount) =>
   count.ok ? amount(count.count, count.lists === "pages" ? "page" : "sitemap") : "Not counted";
 
-/** Turns an address in the tree into a link. Only web addresses, since the file could list any. */
-const linkAddress = (text: Element, address: string) => {
-  const url = URL.parse(address, location.href);
-  if (url && /^https?:$/.test(url.protocol)) {
-    text.replaceChildren(
-      el(
-        "a",
-        {
-          className: "ns-link",
-          href: url.href,
-          target: "_blank",
-          rel: "noopener noreferrer",
-        },
-        text.textContent,
-      ),
-    );
-  }
-};
+/** The parts of the tree that are the file's text, not its tags. */
+const treeTexts = (body: HTMLElement) =>
+  body.querySelectorAll(".pretty-print .line > span:not(.html-tag)");
 
-/** The tree's line for each sitemap address, with the address linked. */
-const linkedLines = (body: HTMLElement, addresses: readonly string[]) => {
+/** The tree's line for each sitemap address. */
+const addressLines = (body: HTMLElement, addresses: readonly string[]) => {
   const wanted = new Set(addresses);
   const lines = new Map<string, Element[]>();
-  for (const text of body.querySelectorAll(".pretty-print .line > span:not(.html-tag)")) {
-    const address = (text.textContent ?? "").replace(/^<!\[CDATA\[|\]\]>$/g, "").trim();
+  for (const text of treeTexts(body)) {
+    const address = shownAddress(text);
     if (text.parentElement && wanted.has(address)) {
       lines.set(address, [...(lines.get(address) ?? []), text.parentElement]);
-      linkAddress(text, address);
     }
   }
   return lines;
 };
 
 const setUp = (body: HTMLElement, addresses: readonly string[]) => {
-  const lines = linkedLines(body, addresses);
+  const lines = addressLines(body, addresses);
   const counts = new Map<string, SitemapCount>();
   let wanted = addresses.slice(0, autoCountLimit);
   let running = new AbortController();
@@ -113,12 +99,28 @@ const setUp = (body: HTMLElement, addresses: readonly string[]) => {
   body.prepend(bar);
 };
 
+const hasStylesheet = () =>
+  [...document.childNodes].some(({ nodeName }) => nodeName === "xml-stylesheet");
+
 const open = () => {
   const viewer = document.getElementById(chromeXmlSourceId);
   const root = viewer ? viewer.firstElementChild : document.documentElement;
-  const addresses = root ? indexedSitemaps(root) : [];
-  if (root && addresses.length) {
-    setUp(viewer ? document.body : showTree(root), addresses);
+  if (!root) {
+    return;
+  }
+  const addresses = indexedSitemaps(root);
+  if (addresses.length) {
+    const body = viewer ? document.body : showTree(root);
+    setUp(body, addresses);
+    linkAddresses(treeTexts(body));
+  } else if (root.localName === "urlset") {
+    // A page list only gets links. With a site's own stylesheet its elements are what's on screen,
+    // so they're linked in place. Firefox drops its tree when they change, so that one stays.
+    if (viewer) {
+      linkAddresses(treeTexts(document.body));
+    } else if (hasStylesheet()) {
+      linkAddresses(root.querySelectorAll("*"));
+    }
   }
 };
 
