@@ -39,6 +39,7 @@ html.notra-tree {
 
 .ns-summary button {
   font: inherit;
+  cursor: pointer;
 }
 
 .ns-off .ns-count,
