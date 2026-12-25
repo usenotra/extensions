@@ -35,6 +35,12 @@ export interface RobotsGroupBlock {
 /** A robots.txt file in reading order: groups, and the comments and sitemaps between them. */
 export type RobotsBlock = RobotsTextBlock | RobotsGroupBlock;
 
+/** A piece of robots.txt text: a bot's name, or the text around it. */
+export interface RobotsNamePart {
+  readonly text: string;
+  readonly isName: boolean;
+}
+
 /** Set by robots.js in the tab. */
 export interface RobotsPageView {
   /** Shows the Notra view. False when the page isn't a plain-text robots.txt. */

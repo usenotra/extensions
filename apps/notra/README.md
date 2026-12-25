@@ -64,7 +64,7 @@ Site files and page directives: robots.txt status and size, `Content-Signal` and
 
 ## robots.txt files
 
-**Explain robots.txt files** opens any site's robots.txt with each bot explained: its logo, who runs it, what it's for and a link to the operator's documentation, plus whether its group blocks the site. A bar at the top switches between **Raw** and **Pretty**, and the next file opens the way you left it. Every line of the file stays in order, with its line number.
+**Explain robots.txt files** opens any site's robots.txt with each bot explained: its logo, who runs it, what it's for and a link to the operator's documentation, plus whether its group blocks the site. A bar at the top switches between **Raw** and **Pretty**, and the next file opens the way you left it. Raw is the browser's plain-text page with a small logo beside each bot name, and hovering a name says who runs the bot and what it's for. Pretty keeps every line in order, with its line number.
 
 It's off by default. The switch is at the end of the Signals tab, and at the top of every tab when you're on a robots.txt file, where **Explain this file** opens the view once without turning it on.
 

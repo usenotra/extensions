@@ -1,4 +1,3 @@
-import { purposeLabels } from "../constants/bots.ts";
 import { icons } from "../constants/icons.ts";
 import { operatorLogos } from "../constants/logos.ts";
 import { el, newTabHint, svg } from "../popup/dom.ts";
@@ -13,6 +12,7 @@ import { findBot } from "../utils/bots.ts";
 import { plural } from "../utils/format.ts";
 import { robotsBlocks } from "../utils/robots-blocks.ts";
 import { highlightRobots } from "../utils/robots-highlight.ts";
+import { botDetails } from "./details.ts";
 
 const externalLink = (href: string, ...label: (string | Element)[]) =>
   el("a", { href, target: "_blank", rel: "noopener noreferrer" }, label, newTabHint());
@@ -24,18 +24,6 @@ const logo = (bot: KnownBot | null) => {
     { className: "nr-logo", "aria-hidden": "true" },
     markup ? svg(markup) : bot?.operator.slice(0, 1),
   );
-};
-
-const botDetails = (value: string, bot: KnownBot | null) => {
-  if (value === "*") {
-    return {
-      by: "Every other bot",
-      about: "These rules are for bots that don't have a group of their own.",
-    };
-  }
-  return bot
-    ? { by: `${bot.operator} · ${purposeLabels[bot.purpose]}`, about: bot.about }
-    : { by: "Unknown bot", about: "Notra doesn't know who runs this bot." };
 };
 
 const docsLabel = ({ operator }: KnownBot) =>

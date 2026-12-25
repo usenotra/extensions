@@ -5,6 +5,7 @@ import { robotsRawKey } from "../constants/robots-view.ts";
 import { el } from "../popup/dom.ts";
 import type { RobotsPageView } from "../types/robots-view.ts";
 import { isRobotsUrl } from "../utils/robots-page.ts";
+import { annotateRaw } from "./raw.ts";
 import { renderRobots } from "./view.ts";
 
 const api = globalThis.browser ?? chrome;
@@ -19,8 +20,17 @@ const setUp = (file: HTMLElement): RobotsPageView => {
   // Set once the popup asked for the view, which beats the remembered choice.
   let shown = false;
   const { summary, view } = renderRobots(file.textContent ?? "");
+  const tooltip = annotateRaw(file);
   const choose = (pretty: boolean) => {
-    view.hidden = !pretty;
+    document.documentElement.classList.toggle("nr-pretty", pretty);
+    tooltip.hidden = true;
+    // Only the visible view stays on the page: logos in both share gradient ids, and a gradient in
+    // a hidden element doesn't paint.
+    if (pretty) {
+      file.before(view);
+    } else {
+      view.remove();
+    }
     file.hidden = pretty;
     rawButton.setAttribute("aria-pressed", String(!pretty));
     prettyButton.setAttribute("aria-pressed", String(pretty));
@@ -53,8 +63,8 @@ const setUp = (file: HTMLElement): RobotsPageView => {
         prettyButton,
       ),
     ),
-    view,
   );
+  document.body.append(tooltip);
   choose(true);
   void api.storage.local.get(robotsRawKey).then((stored) => {
     if (stored[robotsRawKey] === true && !shown) {
