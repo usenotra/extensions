@@ -1,0 +1,105 @@
+/* robots.txt files with their bots explained. The page is the browser's own plain-text page and
+   keeps its font, colors and spacing; only the bar, the logos and the tooltip are styled here. */
+html.notra-robots {
+  color-scheme: light dark;
+  --nr-background: hsl(0 0% 100%);
+  --nr-foreground: hsl(0 0% 9%);
+  --nr-muted: oklch(0.967 0 0);
+  --nr-muted-foreground: oklch(0.42 0 0);
+  --nr-border: oklch(0.915 0 0);
+  --nr-ring: oklch(0.6056 0.2189 292.7172);
+}
+
+@media (prefers-color-scheme: dark) {
+  html.notra-robots {
+    --nr-background: oklch(0.195 0.006 270);
+    --nr-foreground: hsl(0 0% 98%);
+    --nr-muted: oklch(0.27 0.006 270);
+    --nr-muted-foreground: oklch(0.82 0.006 270);
+    --nr-border: oklch(0.31 0.006 270);
+  }
+}
+
+.nr-name {
+  cursor: help;
+}
+
+.nr-name:hover,
+.nr-name:focus-visible {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.nr-name:focus {
+  outline: none;
+}
+
+.nr-name:focus-visible {
+  outline: 2px solid var(--nr-ring);
+  outline-offset: 2px;
+}
+
+/* As tall as the text, so the lines keep their height */
+.nr-logo {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  line-height: 1;
+  text-align: center;
+  vertical-align: -0.125em;
+}
+
+.nr-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nr-logo[data-letter]::before,
+.nr-tile[data-letter]::before {
+  font-weight: 700;
+  content: attr(data-letter);
+}
+
+.notra-robots #nr-tooltip {
+  position: fixed;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 12px));
+  padding: 10px 12px;
+  font:
+    400 13px/1.45 system-ui,
+    sans-serif;
+  color: var(--nr-foreground);
+  pointer-events: none;
+  background: var(--nr-background);
+  border: 1px solid var(--nr-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+}
+
+.notra-robots #nr-tooltip[hidden] {
+  display: none;
+}
+
+#nr-tooltip p {
+  margin: 2px 0 0;
+  color: var(--nr-muted-foreground);
+}
+
+.nr-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--nr-muted);
+  border-radius: 8px;
+}
+
+.nr-tile svg {
+  width: 18px;
+  height: 18px;
+}

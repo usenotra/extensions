@@ -9,7 +9,7 @@ import type {
   RobotsRule,
 } from "../types/robots.ts";
 
-const agentToken = (value: string): string =>
+export const agentToken = (value: string): string =>
   value
     .trim()
     .toLowerCase()
