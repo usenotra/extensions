@@ -36,6 +36,26 @@ Most AI crawlers don't run JavaScript. The Content tab fetches the page's raw HT
 
 The page, structured data, site and agent file checks are ported from Notra's Agent Ready scanner, limited to what works on a single page.
 
+## Content Grade
+
+Scores how well an article or docs page suits AI answer engines. It grades what most AI crawlers read: the main content of the page's HTML before JavaScript runs, without navigation, footers, cookie banners, sidebars, bylines and related-post cards. The tab says what it graded and shows the text.
+
+- **Text that needs JavaScript** isn't graded from the rendered page. If the HTML has under 40% of the content's words, the Markdown version is graded instead (the `.md` path, a Markdown alternate link or `Accept: text/markdown`), and without one there's no grade. Under 80%, the tab warns that crawlers miss part of the page.
+- **A Markdown version that differs** a lot from the HTML is pointed out.
+- **Homepages, post lists, product, pricing, contact and account pages** aren't graded, because the criteria are made for articles and docs.
+- **Text that isn't English** skips the checks that match English phrases, units or sentence lengths, and the tab lists them. The language is read from the text, not from `lang`.
+
+It gives a letter grade, a score per criterion and up to 12 fixes, most of them quoting the passage to change:
+
+- **Answer first:** the opening answers directly, without filler, and sections lead with their answer
+- **Headings and structure:** H2s, heading density, question headings, heading order, lists or tables
+- **Facts and sources:** specific numbers, linked sources and a source next to each figure
+- **Freshness:** mentions the current year, no stale years, a recent update date
+- **Structured data and agent readiness:** JSON-LD, Article or BlogPosting, FAQPage or HowTo, `dateModified`, and the share of the extension's other checks the page passes
+- **Readability:** sentence length, very long sentences, paragraph length
+
+The checks are ported from Notra's content grader and run in the browser. Nothing is sent to an AI model.
+
 ## Signals
 
 **Site checks:** robots.txt parses with no lines crawlers skip (`Host`, `Clean-param` and similar extensions are fine), AI usage preferences (`Content-Signal`, or IETF `Content-Usage` in robots.txt or a response header), the page answers 200 over HTTPS (and, after a live test, that `http://` redirects to HTTPS), a made-up URL answers 404 or 410 rather than a soft 404 (with a Markdown error body for `Accept: text/markdown` noted), and the page itself isn't an error page that answers 200.

@@ -37,6 +37,7 @@ export const page = (overrides: Partial<PageData>): PageData => ({
     images: 0,
     jsonLd: 0,
     navLinks: [],
+    content: { markdown: "", title: "", root: "body", element: "body" },
   },
   raw: fetched(200, "<!doctype html><title>Pricing</title><h1>Pricing</h1>", {
     "content-type": "text/html",

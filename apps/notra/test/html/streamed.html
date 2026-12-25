@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- React streaming: the post arrives in a hidden container that a script moves into place. -->
+<html lang="en">
+  <head>
+    <title>How warm should a greenhouse be?</title>
+  </head>
+  <body>
+    <main>
+      <template id="B:0"></template>
+      <p>Loading</p>
+    </main>
+    <div hidden id="S:0">
+      <div class="post">
+        <h1>How warm should a greenhouse be?</h1>
+        <p>
+          Keep a greenhouse between 18 and 24 degrees during the day. Most of the plants that people
+          grow under glass slow down when it is colder than that.
+        </p>
+        <p>
+          At night the air can drop to 12 degrees. The soil holds on to the warmth of the day, so
+          the roots stay comfortable for a few more hours.
+        </p>
+      </div>
+    </div>
+    <div hidden><p>A hidden menu that nobody has opened yet, with a line of text.</p></div>
+    <script>
+      $RC("B:0", "S:0");
+    </script>
+  </body>
+</html>

@@ -17,6 +17,7 @@ import { UserAgents } from "./services/user-agents.ts";
 import { renderContent } from "./views/content.ts";
 import { renderCrawlers } from "./views/crawlers.ts";
 import { renderAgentTools } from "./views/agent-tools.ts";
+import { renderGrade } from "./views/grade.ts";
 import { renderLlms } from "./views/llms.ts";
 import { renderMarkdown } from "./views/markdown.ts";
 import { setTestPath } from "./views/path-tester.ts";
@@ -136,6 +137,7 @@ const render = () => {
   }
   const blocked = report?.verdicts.filter((verdict) => verdict.level === "block").length ?? 0;
   byId("tab-content").replaceChildren(svg(icons.content), "Content");
+  byId("tab-grade").replaceChildren(svg(icons.grade), "Content Grade");
   byId("tab-signals").replaceChildren(svg(icons.signals), "Signals");
   byId("tab-markdown").replaceChildren(svg(icons.markdown), "Markdown");
   byId("tab-llms").replaceChildren(svg(icons.llms), "llms.txt");
@@ -173,6 +175,7 @@ const render = () => {
   const views = {
     crawlers: () => renderCrawlers(report, state, actions),
     content: () => renderContent(report, actions),
+    grade: () => renderGrade(report, actions),
     signals: () => renderSignals(report),
     markdown: () => renderMarkdown(report),
     llms: () => renderLlms(report),

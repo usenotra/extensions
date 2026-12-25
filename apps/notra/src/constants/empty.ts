@@ -11,6 +11,10 @@ export const viewIntros: Readonly<Record<View, ViewIntro>> = {
     title: "Content",
     body: "See what crawlers read without JavaScript, compared with what the browser shows.",
   },
+  grade: {
+    title: "Content grade",
+    body: "See how well an article or docs page suits AI answer engines, with fixes that quote it.",
+  },
   signals: {
     title: "Signals",
     body: "See the site's robots.txt and sitemaps, and the page's meta tags and headers.",
@@ -37,6 +41,7 @@ export const viewIntros: Readonly<Record<View, ViewIntro>> = {
 export const viewIcons: Readonly<Record<View, string>> = {
   crawlers: icons.crawlers,
   content: icons.content,
+  grade: icons.grade,
   signals: icons.signals,
   markdown: icons.markdown,
   llms: icons.llms,

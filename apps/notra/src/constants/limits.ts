@@ -25,7 +25,7 @@ export const scanTimeout = "45 seconds";
 export const liveTestTimeout = "90 seconds";
 
 export const cacheKey = "notra.reports";
-export const cacheVersion = 6;
+export const cacheVersion = 7;
 export const maxCachedReports = 25;
 export const cachedTextLimit = 200_000;
 export const collapsedKey = "notra.collapsedCategories";

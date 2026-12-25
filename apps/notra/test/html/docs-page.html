@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- The structure of a Mintlify docs page, with its own text: a label above the title, a tooltip
+button inside a sentence, a table, code, and a table of contents next to the article. -->
+<html lang="en">
+  <head>
+    <title>Quickstart - Example docs</title>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <ul>
+        <li><a href="/docs/install">A sidebar link to the installation page</a></li>
+      </ul>
+    </aside>
+    <main>
+      <article class="folium">
+        <div>Get started</div>
+        <h1>Quickstart</h1>
+        <p>
+          Install the package and run your first check in two minutes. You need an account and a
+          terminal to follow along.
+        </p>
+        <h2>Before you begin</h2>
+        <p>
+          Every project keeps its settings in your
+          <button type="button" class="group/trigger">repository</button>.
+        </p>
+        <pre><code>npm install example
+npx example init</code></pre>
+        <h2>Plans</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Checks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Free</td>
+              <td>100 | month</td>
+            </tr>
+            <tr>
+              <td>Team</td>
+              <td>5,000</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3><button type="button">Can I change plans later?</button></h3>
+        <p>
+          Yes. The new plan starts right away and <code>example upgrade</code> does the same from a
+          terminal.
+        </p>
+        <button type="button">Copy page</button>
+      </article>
+      <div class="table-of-contents">
+        <ul>
+          <li>On this page: Before you begin, Plans</li>
+        </ul>
+      </div>
+    </main>
+  </body>
+</html>

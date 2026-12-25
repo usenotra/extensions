@@ -3,9 +3,11 @@ import type { MetaTag } from "../types/directives.ts";
 import type { LiveTest, PageData } from "../types/page.ts";
 import type { Report } from "../types/report.ts";
 import { parseMetaRobots, parseXRobotsTag } from "../utils/directives.ts";
+import { extractContent } from "../utils/extract.ts";
 import { parseRobots } from "../utils/robots.ts";
 import { agentFileStates } from "./agent-files.ts";
 import { contentReport } from "./content.ts";
+import { agentReadinessScore, contentGrade } from "./grade.ts";
 import { llmsReport } from "./llms.ts";
 import { mcpReport } from "./mcp.ts";
 import { agentTools } from "./webmcp.ts";
@@ -61,17 +63,22 @@ export const analyze = (data: PageData, liveTest: LiveTest | null): Report => {
 
   const facts = pageFacts(doc, data.url, data.origin);
   const signals = signalsReport(data, robots, robotsInfo, metas, metaScopes);
+  const checks = {
+    pageChecks: pageChecks(facts, data.rendered.navLinks),
+    schemaChecks: schemaChecks(facts, data.url),
+    siteChecks: siteChecks({ data, robots, robotsInfo, signals, facts, liveTest }),
+  };
+  const content = contentReport(data, doc);
+  const markdown = markdownReport({ data, pageHeading: pageHeading(doc), agents });
 
   return {
     url: data.url,
     origin: data.origin,
     verdicts: crawlers.map((crawler) => verdictFor(crawler, input)),
-    content: contentReport(data, doc),
-    pageChecks: pageChecks(facts, data.rendered.navLinks),
-    schemaChecks: schemaChecks(facts, data.url),
+    content,
+    ...checks,
     signals,
-    siteChecks: siteChecks({ data, robots, robotsInfo, signals, facts, liveTest }),
-    markdown: markdownReport({ data, pageHeading: pageHeading(doc), agents }),
+    markdown,
     llms: llmsReport(data),
     agentTools: {
       listed: data.modelContext.supported && !data.modelContext.error,
@@ -79,6 +86,18 @@ export const analyze = (data: PageData, liveTest: LiveTest | null): Report => {
       mcp: mcpReport(data),
       files: agentFileStates(data),
     },
+    grade: contentGrade({
+      data,
+      html: content.rawOk ? { main: extractContent(doc, data.url), text: content.text } : null,
+      facts,
+      agentReadiness: agentReadinessScore([
+        ...checks.pageChecks,
+        ...checks.schemaChecks,
+        ...checks.siteChecks,
+        ...markdown.checks,
+      ]),
+      now: new Date(),
+    }),
     robots,
     robotsInfo,
   };
