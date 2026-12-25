@@ -1,5 +1,5 @@
-/* The robots.txt view. The page is the browser's own plain-text page, so these rules are the only
-   styles on it. Colors match popup.css; fonts are the system's, since the page can't load ours. */
+/* robots.txt files with their bots explained. The page is the browser's own plain-text page and
+   keeps its font, colors and spacing; only the bar, the logos and the tooltip are styled here. */
 html.notra-robots {
   color-scheme: light dark;
   --nr-background: hsl(0 0% 100%);
@@ -7,54 +7,53 @@ html.notra-robots {
   --nr-muted: oklch(0.967 0 0);
   --nr-muted-foreground: oklch(0.42 0 0);
   --nr-border: oklch(0.915 0 0);
-  --nr-link: oklch(0.45 0.2 292.7172);
   --nr-ring: oklch(0.6056 0.2189 292.7172);
-  --nr-ok: oklch(0.4 0.12 150);
-  --nr-warn: oklch(0.42 0.1 75);
-  --nr-block: oklch(0.42 0.18 27);
-  --nr-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   html.notra-robots {
-    --nr-background: oklch(0.17 0.006 270);
+    --nr-background: oklch(0.195 0.006 270);
     --nr-foreground: hsl(0 0% 98%);
-    --nr-muted: oklch(0.245 0.006 270);
+    --nr-muted: oklch(0.27 0.006 270);
     --nr-muted-foreground: oklch(0.82 0.006 270);
     --nr-border: oklch(0.31 0.006 270);
-    --nr-link: oklch(0.84 0.09 292.7172);
-    --nr-ok: oklch(0.88 0.14 150);
-    --nr-warn: oklch(0.92 0.13 92);
-    --nr-block: oklch(0.86 0.1 22);
   }
 }
 
-.notra-robots body {
+/* Like the bar Chrome shows above JSON, it scrolls away with the page */
+.nr-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font:
+    400 13px/1.45 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.nr-bar input {
   margin: 0;
+  accent-color: var(--nr-ring);
 }
 
-.nr-pretty,
-.nr-pretty body {
-  color: var(--nr-foreground);
-  background: var(--nr-background);
-}
-
-.notra-robots [hidden] {
-  display: none !important;
-}
-
-/* Raw is the browser's own page: its font, colors and spacing. Only the logos are added. */
-.notra-robots body > pre {
-  margin: 1em 8px;
-}
-
-.nr-raw-name:hover {
+.nr-name:hover,
+.nr-name:focus-visible {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
 
+.nr-name:focus {
+  outline: none;
+}
+
+.nr-name:focus-visible {
+  outline: 2px solid var(--nr-ring);
+  outline-offset: 2px;
+}
+
 /* As tall as the text, so the lines keep their height */
-.nr-inline-logo {
+.nr-logo {
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -64,20 +63,21 @@ html.notra-robots {
   vertical-align: -0.125em;
 }
 
-.nr-inline-logo svg {
+.nr-logo svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.nr-inline-logo[data-letter]::before {
+.nr-logo[data-letter]::before,
+.nr-tile[data-letter]::before {
   font-weight: 700;
   content: attr(data-letter);
 }
 
-.nr-tooltip {
+.notra-robots #nr-tooltip {
   position: fixed;
-  z-index: 2;
+  z-index: 1;
   display: flex;
   gap: 10px;
   max-width: min(360px, calc(100vw - 12px));
@@ -93,239 +93,26 @@ html.notra-robots {
   box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
 }
 
-.nr-tooltip p {
+.notra-robots #nr-tooltip[hidden] {
+  display: none;
+}
+
+#nr-tooltip p {
   margin: 2px 0 0;
   color: var(--nr-muted-foreground);
 }
 
-.nr-bar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  color: var(--nr-foreground);
-  font:
-    400 14px/1.45 system-ui,
-    sans-serif;
-  background: var(--nr-background);
-  border-bottom: 1px solid var(--nr-border);
-}
-
-.nr-summary {
-  min-width: 0;
-  color: var(--nr-muted-foreground);
-}
-
-.nr-switch {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-  padding: 2px;
-  background: var(--nr-muted);
-  border-radius: 8px;
-}
-
-.nr-switch button {
-  padding: 4px 12px;
-  font: inherit;
-  font-weight: 500;
-  color: var(--nr-muted-foreground);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-}
-
-.nr-switch button[aria-pressed="true"] {
-  color: var(--nr-foreground);
-  background: var(--nr-background);
-  border-color: var(--nr-border);
-}
-
-.nr-switch button:focus-visible,
-.nr-view a:focus-visible {
-  outline: 2px solid var(--nr-ring);
-  outline-offset: 1px;
-}
-
-.nr-view {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-  font:
-    400 14px/1.5 system-ui,
-    sans-serif;
-}
-
-.nr-view a {
-  color: var(--nr-link);
-}
-
-.nr-empty {
-  color: var(--nr-muted-foreground);
-}
-
-.nr-group {
-  overflow: hidden;
-  border: 1px solid var(--nr-border);
-  border-radius: 12px;
-}
-
-.nr-group > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--nr-border);
-}
-
-.nr-group h2 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.nr-access {
-  padding: 1px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 999px;
-}
-
-.nr-access.ok {
-  color: var(--nr-ok);
-  background: color-mix(in oklab, var(--nr-ok) 12%, transparent);
-}
-
-.nr-access.warn {
-  color: var(--nr-warn);
-  background: color-mix(in oklab, var(--nr-warn) 12%, transparent);
-}
-
-.nr-access.block {
-  color: var(--nr-block);
-  background: color-mix(in oklab, var(--nr-block) 12%, transparent);
-}
-
-.nr-bots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 14px 24px;
-  margin: 0;
-  padding: 14px;
-  list-style: none;
-}
-
-.nr-bot {
-  display: flex;
-  gap: 12px;
-  min-width: 0;
-}
-
-.nr-logo {
+.nr-tile {
   display: grid;
   flex-shrink: 0;
   place-items: center;
   width: 32px;
   height: 32px;
-  font-weight: 600;
-  color: var(--nr-foreground);
   background: var(--nr-muted);
   border-radius: 8px;
 }
 
-.nr-logo svg {
+.nr-tile svg {
   width: 18px;
   height: 18px;
-}
-
-.nr-bot-text {
-  min-width: 0;
-}
-
-.nr-bot-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-}
-
-.nr-name {
-  overflow-wrap: anywhere;
-  font: 600 13px/1.5 var(--nr-mono);
-}
-
-.nr-by {
-  font-size: 13px;
-  color: var(--nr-muted-foreground);
-}
-
-.nr-bot p {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--nr-muted-foreground);
-}
-
-.nr-code {
-  padding: 10px 0;
-  font: 400 13px/1.6 var(--nr-mono);
-}
-
-.nr-group > .nr-code {
-  background: var(--nr-muted);
-  border-top: 1px solid var(--nr-border);
-}
-
-.nr-line {
-  display: flex;
-  gap: 14px;
-  padding: 0 14px;
-}
-
-.nr-line code {
-  min-width: 0;
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.nr-number {
-  flex-shrink: 0;
-  min-width: 3ch;
-  color: var(--nr-muted-foreground);
-  text-align: right;
-  user-select: none;
-}
-
-.nr-comment {
-  font-style: italic;
-  color: var(--nr-muted-foreground);
-}
-
-.nr-allow {
-  color: var(--nr-ok);
-}
-
-.nr-disallow {
-  color: var(--nr-block);
-}
-
-.nr-field {
-  color: var(--nr-warn);
-}
-
-.notra-robots .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

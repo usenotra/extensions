@@ -64,11 +64,11 @@ Site files and page directives: robots.txt status and size, `Content-Signal` and
 
 ## robots.txt files
 
-**Explain robots.txt files** opens any site's robots.txt with each bot explained: its logo, who runs it, what it's for and a link to the operator's documentation, plus whether its group blocks the site. A bar at the top switches between **Raw** and **Pretty**, and the next file opens the way you left it. Raw is the browser's plain-text page with a small logo beside each bot name, and hovering a name says who runs the bot and what it's for. Pretty keeps every line in order, with its line number.
+**Explain robots.txt files** keeps the browser's plain-text page and adds a small logo beside each bot name. Hovering a name, or moving to it with Tab, says who runs the bot and what it's for. The text stays as it is, so copying it gives the original file. A checkbox at the top, like the one Chrome shows above JSON, turns the logos and details off, and the next file opens the way you left it.
 
 It's off by default. The switch is at the end of the Signals tab, and at the top of every tab when you're on a robots.txt file, where **Explain this file** opens the view once without turning it on.
 
-It knows the crawlers above and the bots in `src/constants/bots.ts`, picked from the names 2,064 of the 4,000 most visited sites use in their robots.txt. Descriptions follow the operator's own documentation and link to it. Names an operator doesn't document, such as `anthropic-ai` or `Bravebot`, say so, and any other name shows as an unknown bot.
+It knows the crawlers above and the bots in `src/constants/bots.ts`, picked from the names 2,064 of the 4,000 most visited sites use in their robots.txt. Descriptions follow the operator's own documentation, linked in each entry's `source`. Names an operator doesn't document, such as `anthropic-ai` or `Bravebot`, say so, and any other name shows as an unknown bot.
 
 ## Markdown
 
@@ -105,7 +105,7 @@ Switches the current tab to a crawler's user agent (from the crawler list) or on
 - `declarativeNetRequestWithHostAccess`: for the live test and the user agent switch. Browsers don't let pages set the `User-Agent` header, so the extension adds a short-lived session rule per crawler, scoped to that tab and to requests tagged with a `__notra_probe` parameter, and removes the rules when the test ends. Rewriting headers needs host access, which clicking the extension grants for that tab (`activeTab`), so the rules need no prompt. Afterwards the popup checks that the browser applied the rules. If it didn't, the test reports that instead of showing results, and the next run asks for access to that site only (an optional host permission). Switching the user agent asks for access to the site the same way, since the rule has to apply after the reload, and adds one session rule scoped to that tab.
 - Optional host access to the site's `http://` origin: the live test's HTTPS redirect check. `activeTab` covers only the tab's own `https://` origin, and an HTTPS page can't request `http://` itself, so the popup makes that request and the first live test on a site asks for access to both origins in one prompt (the browser remembers it). Declining only skips the redirect check.
 - Optional access to all sites: only for **Explain robots.txt files**, and asked for when you turn it on. The extension then runs its script on `/robots.txt` addresses only. Turning it off gives the access back, so the browser may ask again the next time a feature needs access to a site.
-- `storage`: the robots.txt view's setting and its Raw or Pretty choice in local storage, saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
+- `storage`: the robots.txt view's setting and its checkbox in local storage, saved user agents in `storage.sync`, and cached reports, the last open tab and the switched user agent in session storage.
 
 No data leaves the browser except those requests to the site you're checking, and the Server Cards its AI catalog links to. The popup shows the tab's favicon only when the site serves it from its own origin.
 
