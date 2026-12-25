@@ -82,8 +82,6 @@ Everything the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons ask 
 > pnpm --filter notra build
 >
 > The add-on is then in apps/notra/dist/firefox. The scripts are bundled with esbuild and not minified. The source is also at https://github.com/usenotra/extensions.
->
-> The validator warns about innerHTML in popup.js and robots.js. Both come from one helper in src/popup/dom.ts that parses the extension's own packaged SVG icons. No text from a website reaches it.
 
 ## Privacy policy
 
